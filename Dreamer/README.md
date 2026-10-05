@@ -636,9 +636,13 @@ email; neither the dream text nor the email may appear.
 ## Privacy manifest
 
 `Dreamer/Resources/PrivacyInfo.xcprivacy` declares:
-- tracking (AppsFlyer, with the user's consent): Device ID, and User ID, purchase history and
-  product interaction also for third-party advertising (AppsFlyer's own manifest lists its tracking
-  domains, which iOS blocks after a refusal);
+- tracking (AppsFlyer, with the user's consent): Device ID, advertising data, and User ID,
+  purchase history and product interaction also for third-party advertising;
+- the tracking domains: AppsFlyer's `att.*` hosts, copied from its own manifest. Apple rejects a
+  manifest that declares tracking with no domains (ITMS-91064, build 202610043), and iOS blocks
+  these hosts after a refusal, so only tracking-only hosts go here, never our API, PostHog,
+  RevenueCat or Sentry (`PrivacyGuardTests` checks it). After an AppsFlyer update, compare the list
+  with the one in `AppsFlyerLib.framework/PrivacyInfo.xcprivacy`;
 - the data the app collects, which matches docs/app-store-connect.md;
 - the required-reason APIs: UserDefaults for its own preferences (CA92.1), and system uptime to
   pace the recording waveform (35F9.1).

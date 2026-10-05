@@ -49,4 +49,28 @@ struct PrivacyGuardTests {
         #expect(api.requestCachePolicy == .reloadIgnoringLocalCacheData)
         #expect(APIClient.mediaSession.configuration.urlCache == nil)
     }
+
+    /// Build 202610043 was rejected (ITMS-91064): tracking was declared with no tracking domains,
+    /// which Apple does not accept. iOS blocks every listed domain after a tracking refusal, so a
+    /// service the app needs must never be there.
+    @Test func privacyManifestDeclaresTrackingConsistently() throws {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Dreamer/Resources/PrivacyInfo.xcprivacy")
+        let manifest = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == true)
+        let domains = manifest["NSPrivacyTrackingDomains"] as? [String] ?? []
+        #expect(!domains.isEmpty)
+        for domain in domains {
+            #expect(domain.hasPrefix("att."), "\(domain) is not an AppsFlyer tracking-only host")
+            for needed in ["dreamerapp.io", "posthog", "revenuecat", "sentry", "apple.com"] {
+                #expect(!domain.contains(needed), "\(domain) would be blocked after a tracking refusal")
+            }
+        }
+        let types = manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
+        let tracked = Set(types.filter { $0["NSPrivacyCollectedDataTypeTracking"] as? Bool == true }
+            .compactMap { $0["NSPrivacyCollectedDataType"] as? String })
+        for type in ["DeviceID", "UserID", "AdvertisingData"] {
+            #expect(tracked.contains("NSPrivacyCollectedDataType\(type)"), "\(type) is not marked as tracking")
+        }
+    }
 }
