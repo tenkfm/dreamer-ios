@@ -540,3 +540,16 @@ struct ResearchReadingTests {
     }
 }
 
+/// IOS-15.4: the traditional lenses are marked as such; Psychology never is.
+struct TraditionalLensTests {
+    @Test func onlySpiritualAndDreamBookAreTraditional() {
+        #expect(Lens.allCases.filter(\.isTraditional) == [.spiritual, .dreamBook])
+        #expect(Lens.psychology.methodNote == nil)
+    }
+
+    /// Until Tony words the caption, nothing is shown instead of a guess (blocker in PROGRESS.md).
+    @Test func noCaptionIsInventedMeanwhile() {
+        #expect(Lens.spiritual.methodNote == nil)
+        #expect(Lens.dreamBook.methodNote == nil)
+    }
+}

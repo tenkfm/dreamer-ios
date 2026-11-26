@@ -176,6 +176,12 @@ reading without numbers. Without `research` (flag off, a crisis, a failed readin
 shows as before. Built from the design system until the design arrives; the "Sources" heading
 waits for Tony's wording (Blockers). Debug: `-debugScreen research`.
 
+Traditional lenses (IOS-15.4): Spiritual and Dream book are tradition and symbolism, never science
+(`Lens.isTraditional`). `LensMethodNote` puts `Lens.methodNote` next to their name in the main
+card, the alternative cards and the Library's symbol page; Psychology has none. The wording is
+Tony's ("Traditional method" or "Symbolism"): until it is in `Lens.traditionalNotes`, nothing is
+shown rather than a guess.
+
 Lenses and notes (IOS-05.3): the main lens of every interpretation is the account's preferred lens
 (the backend reads it from the profile for each dream), so changing it in Settings updates dreams that
 are already open. "Make this my main lens" sets it for the whole account and tracks

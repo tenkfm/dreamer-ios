@@ -21,6 +21,21 @@ enum Lens: String, CaseIterable, Codable, Sendable, Identifiable {
         case .dreamBook: String(localized: "Classic meanings of dream symbols")
         }
     }
+
+    /// Spiritual and Dream book come from tradition and symbolism; only Psychology reads research
+    /// (IOS-15.4). A traditional lens must never look like science.
+    var isTraditional: Bool { self != .psychology }
+
+    /// Said next to a traditional lens's name, wherever it is shown (Interpretation, Library).
+    /// The wording is Tony's ("Traditional method" or "Symbolism", blocker in PROGRESS.md): until
+    /// he gives it nothing is shown, rather than a guess.
+    var methodNote: String? {
+        guard isTraditional else { return nil }
+        return Self.traditionalNotes[self]
+    }
+
+    /// Filled with Tony's wording, one line per lens.
+    private static let traditionalNotes: [Lens: String] = [:]
 }
 
 enum Emotion: String, CaseIterable, Codable, Sendable, Identifiable {

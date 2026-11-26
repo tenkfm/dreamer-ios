@@ -37,7 +37,10 @@ struct SymbolDetailView: View {
                     meaningCard(symbol)
                     ForEach(viewModel.lenses, id: \.lens) { item in
                         VStack(alignment: .leading, spacing: 10) {
-                            Overline(text: item.lens.title)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Overline(text: item.lens.title)
+                                LensMethodNote(lens: item.lens)
+                            }
                             Text(item.text)
                                 .textStyle(.bodyLong)
                                 .fixedSize(horizontal: false, vertical: true)

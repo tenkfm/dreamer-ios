@@ -200,6 +200,12 @@ struct InterpretationView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Lens: \(viewModel.mainLens.title)")
             }
+            // Checked here, not inside: a frame on an empty note would still take the stack's spacing.
+            if viewModel.mainLens.methodNote != nil {
+                LensMethodNote(lens: viewModel.mainLens)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, -6)
+            }
             VoicePlayer(state: playerState,
                         progress: viewModel.readAloud.progress,
                         durationText: viewModel.durationText,
@@ -448,7 +454,10 @@ private struct AlternativeLensCard: View {
             Button(action: onToggle) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text(lens.title).textStyle(.bodyStrong)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(lens.title).textStyle(.bodyStrong)
+                            LensMethodNote(lens: lens)
+                        }
                         Spacer()
                         Image(systemName: "chevron.down")
                             .font(.system(size: 14, weight: .regular))
