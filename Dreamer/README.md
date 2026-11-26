@@ -164,6 +164,18 @@ and the read-aloud as before. Crisis dreams never show a film. Debug: `-debugScr
 Copy text: a pill under the main reading copies the main lens' text, as shown, to the pasteboard
 and says "Copied" with a success haptic (see Accessibility and motion). The dream's words reach the pasteboard only on that tap.
 
+Research reading (IOS-15.3, `ResearchReadingView.swift`): when `interpretation.research` is there,
+Psychology is drawn from it, in the main card or in its expanded alternative card: the opening,
+each section with its heading, the day ahead, the question, `unknown` when set, then "Sources".
+Each number of a `[1]` or `[1, 2]` marker is a link with a private scheme the view answers itself
+(`ResearchReading.citationSegments`); it opens `ResearchSourceSheet` with the title, journal and
+year, the finding and the DOI link in Safari View Controller. A number without its source stays
+plain. VoiceOver reads a section with its markers as "Source 1" and offers each source as an
+action; a Sources row reads "Source 1: <title>". Listen and Copy keep `lenses.psychology`, the same
+reading without numbers. Without `research` (flag off, a crisis, a failed reading) the plain lens
+shows as before. Built from the design system until the design arrives; the "Sources" heading
+waits for Tony's wording (Blockers). Debug: `-debugScreen research`.
+
 Lenses and notes (IOS-05.3): the main lens of every interpretation is the account's preferred lens
 (the backend reads it from the profile for each dream), so changing it in Settings updates dreams that
 are already open. "Make this my main lens" sets it for the whole account and tracks

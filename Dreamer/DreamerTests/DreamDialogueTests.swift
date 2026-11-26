@@ -484,3 +484,59 @@ struct DreamQuestionsFlowTests {
         #expect(appState.draftToRead == nil)
     }
 }
+
+/// IOS-15.3: the `[n]` markers, what VoiceOver reads, and where the reading shows.
+struct ResearchReadingTests {
+    @Test func markersSplitFromTheText() {
+        #expect(ResearchReading.citationSegments(in: "Common [1]. Bonds [1, 2] and more [3,4].") == [
+            .text("Common "), .citation([1]), .text(". Bonds "), .citation([1, 2]), .text(" and more "), .citation([3, 4]), .text(".")
+        ])
+        #expect(ResearchReading.citationSegments(in: "[2] first") == [.citation([2]), .text(" first")])
+        // Brackets that are not source numbers stay text.
+        #expect(ResearchReading.citationSegments(in: "A note [sic] and [a, 1].") == [.text("A note [sic] and [a, 1].")])
+        #expect(ResearchReading.citationSegments(in: "") == [])
+    }
+
+    @Test func voiceOverReadsSourcesNotBrackets() {
+        let spoken = ResearchReading.spokenText(of: "Common across cultures [1]. Bonds [1, 2].")
+        #expect(spoken.contains("Source 1."))
+        #expect(spoken.contains("Source 1, Source 2"))
+        #expect(!spoken.contains("["))
+    }
+
+    @Test func citedSourcesAreTheKnownOnesOnceInOrder() {
+        let reading = MockData.houseResearch
+        #expect(reading.citedSources(in: "B [2]. A [1, 2]. Unknown [9].").map(\.n) == [2, 1])
+    }
+
+    @Test func aSourceReadsAsItsPublicationAndLink() {
+        let sources = MockData.houseResearch.sources
+        #expect(sources[0].publication == "Sleep Medicine, 2026")
+        #expect(sources[1].publication == "1992")
+        #expect(sources[0].displayURL == "doi.org/10.1016/j.sleep.2026.108787")
+        let bare = ResearchSource(n: 3, title: "T", year: nil, journal: nil, url: nil, finding: "F")
+        #expect(bare.publication.isEmpty)
+        #expect(bare.displayURL == nil)
+    }
+
+    @MainActor
+    @Test func onlyPsychologyShowsTheReadingAndListenKeepsThePlainText() throws {
+        let dream = MockData.analyzedDream(from: DreamDraft(), at: .now, research: true)
+        let store = InMemoryDreamStore(seed: [dream])
+        let viewModel = InterpretationViewModel(dreamID: dream.id, store: store, appState: AppState(store: InMemoryPreferencesStore()),
+                                                readAloud: MockReadAloudService(), imageSaver: MockImageSaver())
+        #expect(viewModel.research(for: .psychology) == MockData.houseResearch)
+        #expect(viewModel.research(for: .spiritual) == nil)
+        #expect(viewModel.research(for: .dreamBook) == nil)
+        // The voice reads the text without numbers.
+        #expect(!viewModel.readAloudItem(for: .psychology).text.contains("["))
+
+        let plain = MockData.analyzedDream(from: DreamDraft(), at: .now)
+        let plainModel = InterpretationViewModel(dreamID: plain.id, store: InMemoryDreamStore(seed: [plain]),
+                                                 appState: AppState(store: InMemoryPreferencesStore()),
+                                                 readAloud: MockReadAloudService(), imageSaver: MockImageSaver())
+        #expect(plainModel.research(for: .psychology) == nil)
+        #expect(!plainModel.text(for: .psychology).isEmpty)
+    }
+}
+

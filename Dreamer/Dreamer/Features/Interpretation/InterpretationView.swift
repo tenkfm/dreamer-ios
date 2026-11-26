@@ -3,6 +3,8 @@ import SwiftUI
 /// 11 Interpretation: one scroll view with a fixed header of glass buttons.
 struct InterpretationView: View {
     @State private var viewModel: InterpretationViewModel
+    /// The paper behind a tapped `[n]` or a row of Sources.
+    @State private var openedSource: ResearchSource?
     @Environment(\.dismiss) private var dismiss
 
     init(viewModel: InterpretationViewModel) {
@@ -39,6 +41,9 @@ struct InterpretationView: View {
         .task(id: viewModel.imageRequest) { await viewModel.loadImage() }
         // Separate from the image: the film keeps being awaited after the picture is shown.
         .task(id: viewModel.imageRequest) { await viewModel.watchVideo() }
+        .sheet(item: $openedSource) { source in
+            ResearchSourceSheet(source: source)
+        }
         .fullScreenCover(item: $viewModel.videoPlayback) { playback in
             DreamVideoPlayer(url: playback.url, viewModel: viewModel)
         }
@@ -199,11 +204,17 @@ struct InterpretationView: View {
                         progress: viewModel.readAloud.progress,
                         durationText: viewModel.durationText,
                         onToggle: viewModel.togglePlayback)
-            Text(viewModel.text(for: viewModel.mainLens))
-                .textStyle(.bodyLong)
-                .fixedSize(horizontal: false, vertical: true)
-                .id(viewModel.mainLens)
-                .transition(.opacity)
+            Group {
+                if let reading = viewModel.research(for: viewModel.mainLens) {
+                    ResearchReadingView(reading: reading) { openedSource = $0 }
+                } else {
+                    Text(viewModel.text(for: viewModel.mainLens))
+                        .textStyle(.bodyLong)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .id(viewModel.mainLens)
+            .transition(.opacity)
             PillButton(title: "Copy text", systemImage: "doc.on.doc") { viewModel.copyInterpretation() }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.bottom, -8)
@@ -231,9 +242,11 @@ struct InterpretationView: View {
                 AlternativeLensCard(
                     lens: lens,
                     text: viewModel.text(for: lens),
+                    research: viewModel.research(for: lens),
                     isExpanded: viewModel.isExpanded(lens),
                     onToggle: { viewModel.toggleExpanded(lens) },
-                    onPromote: { viewModel.promote(lens) }
+                    onPromote: { viewModel.promote(lens) },
+                    onSource: { openedSource = $0 }
                 )
             }
         }
@@ -422,9 +435,13 @@ private struct DreamHero: View {
 private struct AlternativeLensCard: View {
     var lens: Lens
     var text: String
+    /// Psychology's research reading: shown in full when expanded; collapsed, the plain text's
+    /// first lines stand for it.
+    var research: ResearchReading?
     var isExpanded: Bool
     var onToggle: () -> Void
     var onPromote: () -> Void
+    var onSource: (ResearchSource) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -438,18 +455,26 @@ private struct AlternativeLensCard: View {
                             .foregroundStyle(DS.Palette.icon)
                             .rotationEffect(.degrees(isExpanded ? 180 : 0))
                     }
-                    Text(text)
-                        .font(DreamerFont.ui(14, relativeTo: .callout))
-                        .lineSpacing(4)
-                        .foregroundStyle(DS.Palette.textSecondary)
-                        .lineLimit(isExpanded ? nil : 2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
+                    if research == nil || !isExpanded {
+                        Text(text)
+                            .font(DreamerFont.ui(14, relativeTo: .callout))
+                            .lineSpacing(4)
+                            .foregroundStyle(DS.Palette.textSecondary)
+                            .lineLimit(isExpanded ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(isExpanded ? "Collapses the text" : "Shows the full text")
+
+            // Outside the toggle button: its source links and rows take their own taps.
+            if isExpanded, let research {
+                ResearchReadingView(reading: research, onSource: onSource)
+                    .transition(.opacity.animation(.soft(0.4)))
+            }
 
             if isExpanded {
                 HStack {

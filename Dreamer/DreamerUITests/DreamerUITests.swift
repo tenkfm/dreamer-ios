@@ -164,6 +164,24 @@ final class DreamerUITests: XCTestCase {
             .waitForExistence(timeout: 5))
     }
 
+    /// The research reading: a source opens its card with the paper's finding and link.
+    @MainActor
+    func testASourceOpensItsCard() throws {
+        let app = launch(["-debugScreen", "research"])
+        let source = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Source 1:")).firstMatch
+        scrollTo(source, in: app)
+        try audit(app)
+        source.tap()
+
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Dreaming of deceased loved ones"))
+            .firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["sourceLink"].exists)
+        try audit(app)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     /// The export (mock data) opens the system sheet with the JSON file, and closing it leaves Settings.
     @MainActor
     func testExportingDataOpensTheShareSheet() throws {

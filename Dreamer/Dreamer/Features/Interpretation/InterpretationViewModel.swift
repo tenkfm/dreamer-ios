@@ -163,6 +163,12 @@ final class InterpretationViewModel {
         dream?.interpretation?.text(for: lens) ?? ""
     }
 
+    /// The reading of research papers, for Psychology only. Listen and Copy keep the plain text,
+    /// which the server writes without the numbers.
+    func research(for lens: Lens) -> ResearchReading? {
+        lens == .psychology ? dream?.interpretation?.research : nil
+    }
+
     var forYou: String? { dream?.interpretation?.forYou }
 
     var dateText: String {
