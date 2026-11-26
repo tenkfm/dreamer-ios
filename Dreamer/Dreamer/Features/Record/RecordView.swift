@@ -158,7 +158,10 @@ struct RecordView: View {
     }
 }
 
-/// Our explanation before the system asks for the microphone and speech recognition.
+/// Our explanation before the system asks for the microphone and speech recognition. The button
+/// says "Continue", not "Allow microphone": App Review rejected 1.0 under 5.1.1(iv) because a
+/// pre-prompt button that asks for the permission steers the user; the system alert is where they
+/// answer.
 private struct MicrophonePrePrompt: View {
     var onAllow: () -> Void
     var onType: () -> Void
@@ -167,7 +170,7 @@ private struct MicrophonePrePrompt: View {
         PermissionCard(systemImage: "mic",
                        title: "Tell your dream out loud",
                        message: "Mooncatch listens while you talk and writes your dream down for you, so you can tell it with your eyes half closed.") {
-            PrimaryButton(title: "Allow microphone", systemImage: "mic", action: onAllow)
+            PrimaryButton(title: "Continue", action: onAllow)
             TextLinkButton(title: "Type it instead", action: onType)
         }
     }

@@ -362,8 +362,8 @@ repeat of what it already closed. `AudioLevelMeter` turns each
 buffer into a 0...1 level about 20 times a second; the Record waveform mirrors the last 24 levels
 around its centre. Mock mode types the sample dream with a talking-like level.
 
-Permissions: the first time, Record shows its own card ("Tell your dream out loud", Allow microphone
-/ Type it instead) before the system asks for the microphone and speech recognition. A refusal
+Permissions: the first time, Record shows its own card ("Tell your dream out loud", Continue
+/ Type it instead; App Review 5.1.1(iv) rejects a button worded as the permission) before the system asks for the microphone and speech recognition. A refusal
 shows "The microphone is off" with Type it instead and Open Settings, so a dream can always be
 written. Debug: `-micPermission notDetermined|denied|restricted` with `-debugScreen record`.
 
@@ -407,7 +407,7 @@ mock server.
 ## Reminders and notifications
 
 `Services/Reminders.swift`: the first Home after onboarding offers the morning reminder once,
-with `ReminderPrePrompt` ("Remind me" or "Not now"), a translucent modal over Home, before the
+with `ReminderPrePrompt` ("Continue" or "Not now"), a translucent modal over Home, before the
 system alert. Pushes need that permission too: once it is given and the user is signed in, the app
 registers with APNs and sends the token to `POST /v1/devices` at every launch. Settings turns it on
 or off and asks for the permission when it was never asked. `ReminderPlanner` works out the next 7

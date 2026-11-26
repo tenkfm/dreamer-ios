@@ -142,7 +142,7 @@ final class RecordViewModel {
         }
     }
 
-    /// "Allow microphone" on the pre-prompt: the system alerts, then listen or explain the refusal.
+    /// "Continue" on the pre-prompt: the system alerts, then listen or explain the refusal.
     func requestAccess() async {
         let answer = await permissions.request()
         if answer == .granted {

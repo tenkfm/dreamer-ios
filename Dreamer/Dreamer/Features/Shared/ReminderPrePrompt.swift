@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Our explanation before the notification alert: offered once, on the first Home.
+/// Our explanation before the notification alert: offered once, on the first Home. "Continue", not
+/// "Remind me", for the same 5.1.1(iv) reason as the microphone card: the button leads to the
+/// system alert and does not answer it.
 struct ReminderPrePrompt: View {
     var minutes: Int
     var onEnable: () -> Void
@@ -15,7 +17,7 @@ struct ReminderPrePrompt: View {
             PermissionCard(systemImage: "bell",
                            title: "Catch tomorrow’s dream",
                            message: "Dreams fade within minutes. A gentle reminder at \(timeText) helps you tell yours while it is still close. You can change the time in Settings.") {
-                PrimaryButton(title: "Remind me", systemImage: "bell", action: onEnable)
+                PrimaryButton(title: "Continue", action: onEnable)
                 TextLinkButton(title: "Not now", action: onDecline)
             }
         }
