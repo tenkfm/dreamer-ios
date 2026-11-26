@@ -36,6 +36,8 @@ final class AppState {
     var isRecordFlowPresented = false
     /// A told dream that was never read, to open straight in Analysis (from Journal or Home).
     var draftToRead: DreamDraft?
+    /// A dream that waits for the user's answers, opened from the journal: Analysis shows its questions.
+    var dreamToAnswer: Dream.ID?
     /// A link the app was opened with, waiting for the screen that handles it (cold start included).
     var pendingDeepLink: DeepLink?
     /// Profile sync to run for the current account (set on sign-in and at launch).
@@ -371,6 +373,13 @@ final class AppState {
     func readDraft(_ draft: DreamDraft) {
         guard canInterpret else { isPaywallSheetPresented = true; return }
         draftToRead = draft
+        isRecordFlowPresented = true
+    }
+
+    /// The questions of a dream that waits for answers. No paywall check: the server took the dream
+    /// (and its free interpretation) when it was told.
+    func answerQuestions(of dreamID: Dream.ID) {
+        dreamToAnswer = dreamID
         isRecordFlowPresented = true
     }
 

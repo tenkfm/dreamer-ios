@@ -86,6 +86,12 @@ final class RecordFlowViewModel {
         step = .analysis
     }
 
+    /// A dream that waits for answers (from the journal): Analysis with its questions.
+    func answerQuestions(of dreamID: Dream.ID) {
+        analysis = AnalysisViewModel(dreamID: dreamID, service: analysisService, store: store)
+        step = .analysis
+    }
+
     /// "See my interpretation".
     func showInterpretation() {
         guard let dream = analysis?.result else { return }

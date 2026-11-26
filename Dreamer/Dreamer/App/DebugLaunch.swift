@@ -14,7 +14,11 @@ enum DebugLaunch {
         case paywallSheet
         /// Interpretation of a crisis-flagged dream (the support screen).
         case support
+        /// Interpretation with the research reading: numbered sources and the Sources list.
+        case research
         case record, details, analysis
+        /// Analysis that stops at the mock's question (as `analysis` does unless `-noQuestions`).
+        case questions
     }
 
     static let screen: Screen? = {
@@ -81,7 +85,16 @@ enum DebugLaunch {
         state.signedIn(userID: "debug-user", isNewUser: false)
         state.activateSubscription(.yearly)
         switch screen {
-        case .journal: state.open(.journal)
+        case .journal:
+            // `-awaitingAnswers`: the newest dream waits for answers (its tag, and a tap opens the questions).
+            if ProcessInfo.processInfo.arguments.contains("-awaitingAnswers"),
+               let id = dependencies.dreamStore.summaries.first?.id, var dream = dependencies.dreamStore.dream(id: id) {
+                dream.status = .awaitingAnswers
+                dream.analysisStep = 2
+                dream.interpretation = nil
+                dependencies.dreamStore.save(dream)
+            }
+            state.open(.journal)
         case .library: state.open(.library)
         case .settings, .deleteAccount: state.push(.settings, on: .today)
         case .voice:
@@ -110,9 +123,17 @@ enum DebugLaunch {
                 dependencies.dreamStore.save(dream)
                 state.push(.interpretation(dream.id), on: .today)
             }
+        case .research:
+            if let id = dependencies.dreamStore.summaries.first?.id, var dream = dependencies.dreamStore.dream(id: id) {
+                dream.interpretation?.research = MockData.houseResearch
+                dream.mainLens = .psychology
+                dependencies.dreamStore.save(dream)
+                state.preferredLens = .psychology
+                state.push(.interpretation(dream.id), on: .today)
+            }
         case .symbol: state.open(.library, route: .symbol(MockData.librarySymbols[0].id))
         case .paywallSheet: state.isPaywallSheetPresented = true
-        case .record, .details, .analysis: state.presentRecordFlow()
+        case .record, .details, .analysis, .questions: state.presentRecordFlow()
         default: break
         }
         return state
@@ -120,10 +141,10 @@ enum DebugLaunch {
 
     /// Advances a freshly created record flow to the requested step.
     static func prepare(_ flow: RecordFlowViewModel) {
-        guard screen == .details || screen == .analysis else { return }
+        guard screen == .details || screen == .analysis || screen == .questions else { return }
         flow.record.transcript = MockData.transcript
         flow.showDetails(for: .init(transcript: MockData.transcript))
-        if screen == .analysis { flow.interpret(includeDetails: true) }
+        if screen == .analysis || screen == .questions { flow.interpret(includeDetails: true) }
     }
 }
 #endif

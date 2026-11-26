@@ -77,6 +77,9 @@ struct MainTabView: View {
         if let draft = appState.draftToRead {
             appState.draftToRead = nil
             flow.read(draft)
+        } else if let dreamID = appState.dreamToAnswer {
+            appState.dreamToAnswer = nil
+            flow.answerQuestions(of: dreamID)
         }
         #if DEBUG
         DebugLaunch.prepare(flow)

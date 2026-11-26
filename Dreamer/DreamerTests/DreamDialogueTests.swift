@@ -296,3 +296,191 @@ private extension String {
         return replacingCharacters(in: range, with: replacement)
     }
 }
+
+/// IOS-15.2: the questions on Analysis, the answers, a second round, a retry and a waiting dream
+/// opened from the journal.
+@MainActor
+struct DreamQuestionsFlowTests {
+    /// Plays a script per call and records what the screen sent.
+    final class ScriptedDialogue: DreamAnalysisService, @unchecked Sendable {
+        private let lock = OSAllocatedUnfairLock(initialState: State())
+        struct State {
+            var analyzed = 0
+            var resumed: [Dream.ID] = []
+            var sent: [(round: Int, answers: [DreamAnswer])] = []
+            var answerScripts: [Result<[AnalysisProgress], APIError>] = []
+        }
+        let dreamID = UUID()
+        let first: [AnalysisProgress]
+
+        init(first: [AnalysisProgress], answers: [Result<[AnalysisProgress], APIError>]) {
+            self.first = first
+            lock.withLock { $0.answerScripts = answers }
+        }
+
+        var state: State { lock.withLock { $0 } }
+
+        func analyze(_ draft: DreamDraft) -> AsyncThrowingStream<AnalysisProgress, Error> {
+            lock.withLock { $0.analyzed += 1 }
+            return Self.play(.success([.accepted(dreamID)] + first))
+        }
+
+        func answer(dreamId: Dream.ID, round: Int, answers: [DreamAnswer]) -> AsyncThrowingStream<AnalysisProgress, Error> {
+            let script = lock.withLock { state -> Result<[AnalysisProgress], APIError> in
+                state.sent.append((round, answers))
+                return state.answerScripts.isEmpty ? .success([]) : state.answerScripts.removeFirst()
+            }
+            return Self.play(script)
+        }
+
+        func resume(dreamId: Dream.ID) -> AsyncThrowingStream<AnalysisProgress, Error> {
+            lock.withLock { $0.resumed.append(dreamId) }
+            return Self.play(.success([.accepted(dreamId)] + first))
+        }
+
+        private static func play(_ script: Result<[AnalysisProgress], APIError>) -> AsyncThrowingStream<AnalysisProgress, Error> {
+            AsyncThrowingStream { continuation in
+                switch script {
+                case .success(let items):
+                    items.forEach { continuation.yield($0) }
+                    continuation.finish()
+                case .failure(let error):
+                    continuation.finish(throwing: error)
+                }
+            }
+        }
+    }
+
+    private static let twoQuestions = DreamQuestions(round: 1, questions: [
+        DreamQuestion(id: "r1q1", text: "Has this dream come back before?", options: ["Yes, often", "No"]),
+        DreamQuestion(id: "r1q2", text: "Is it about someone you lost?", options: ["Yes", "No"])
+    ])
+
+    private static var dream: Dream { MockData.analyzedDream(from: DreamDraft(), at: .now, research: true) }
+
+    @Test func theMockAsksThenReadsWithSources() async throws {
+        let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"),
+                                          service: MockDreamAnalysisService(stepDuration: .zero, questions: MockData.questions),
+                                          store: InMemoryDreamStore(seed: []))
+        await viewModel.run()
+        let question = try #require(viewModel.questions?.questions.first)
+        #expect(!viewModel.isFinished)
+        #expect(viewModel.completed.count == 2)
+        #expect(!viewModel.canSendAnswers)
+
+        viewModel.choose(.option("Yes, often"), for: question)
+        #expect(viewModel.canSendAnswers)
+        await viewModel.sendAnswers()
+
+        #expect(viewModel.questions == nil)
+        #expect(viewModel.isFinished)
+        #expect(viewModel.completed.count == AnalysisStep.allCases.count)
+        #expect(viewModel.result?.interpretation?.research?.sources.count == 2)
+    }
+
+    @Test func everyQuestionNeedsAnAnswerOrASkip() async throws {
+        let service = ScriptedDialogue(first: [.questions(Self.twoQuestions)], answers: [.success([.finished(Self.dream)])])
+        let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"), service: service, store: InMemoryDreamStore(seed: []))
+        await viewModel.run()
+        let questions = Self.twoQuestions.questions
+
+        viewModel.choose(.option("Yes, often"), for: questions[0])
+        #expect(!viewModel.canSendAnswers)
+        // Sending before every question has an answer does nothing.
+        await viewModel.sendAnswers()
+        #expect(service.state.sent.isEmpty)
+
+        viewModel.choose(.skip, for: questions[1])
+        #expect(viewModel.canSendAnswers)
+        // A second tap takes the answer back.
+        viewModel.choose(.skip, for: questions[1])
+        #expect(viewModel.choice(for: questions[1]) == nil)
+        viewModel.choose(.skip, for: questions[1])
+
+        await viewModel.sendAnswers()
+        let sent = try #require(service.state.sent.first)
+        #expect(sent.round == 1)
+        #expect(sent.answers == [DreamAnswer(id: "r1q1", answer: "Yes, often"), DreamAnswer(id: "r1q2", answer: nil)])
+        #expect(viewModel.isFinished)
+    }
+
+    @Test func skipAllSendsEveryAnswerAsNull() async throws {
+        let service = ScriptedDialogue(first: [.questions(Self.twoQuestions)], answers: [.success([.finished(Self.dream)])])
+        let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"), service: service, store: InMemoryDreamStore(seed: []))
+        await viewModel.run()
+        viewModel.choose(.option("No"), for: Self.twoQuestions.questions[0])
+
+        await viewModel.skipAll()
+        #expect(service.state.sent.first?.answers.allSatisfy { $0.answer == nil } == true)
+        #expect(viewModel.isFinished)
+    }
+
+    @Test func aSecondRoundLooksTheSame() async throws {
+        let second = DreamQuestions(round: 2, questions: [DreamQuestion(id: "r2q1", text: "Q2?", options: ["A", "B"])])
+        let service = ScriptedDialogue(first: [.questions(Self.twoQuestions)],
+                                       answers: [.success([.completed(.feelings), .questions(second)]),
+                                                 .success([.finished(Self.dream)])])
+        let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"), service: service, store: InMemoryDreamStore(seed: []))
+        await viewModel.run()
+        await viewModel.skipAll()
+
+        #expect(viewModel.questions?.round == 2)
+        // The choices of round 1 do not carry over.
+        #expect(!viewModel.canSendAnswers)
+        viewModel.choose(.option("B"), for: second.questions[0])
+        await viewModel.sendAnswers()
+
+        #expect(service.state.sent.map(\.round) == [1, 2])
+        #expect(service.state.sent.last?.answers == [DreamAnswer(id: "r2q1", answer: "B")])
+        #expect(viewModel.isFinished)
+    }
+
+    @Test func tryAgainSendsTheSameAnswersInsteadOfANewDream() async throws {
+        let service = ScriptedDialogue(first: [.questions(Self.twoQuestions)],
+                                       answers: [.failure(.server(.init(code: .internalError, message: "x", status: 500))),
+                                                 .success([.finished(Self.dream)])])
+        let drafts = try DraftQueue(container: LocalStore.makeContainer(inMemory: true), submitter: MockDreamSubmitter(),
+                                    store: InMemoryDreamStore(seed: []))
+        let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"), service: service,
+                                          store: InMemoryDreamStore(seed: []), drafts: drafts)
+        await viewModel.run()
+        await viewModel.skipAll()
+        #expect(viewModel.errorMessage != nil)
+        #expect(viewModel.questions == nil)
+
+        await viewModel.run()
+        #expect(viewModel.isFinished)
+        #expect(service.state.analyzed == 1)
+        #expect(service.state.sent.count == 2)
+        #expect(service.state.sent[0].answers == service.state.sent[1].answers)
+    }
+
+    @Test func aWaitingDreamFromTheJournalShowsItsQuestions() async throws {
+        let id = UUID()
+        let service = ScriptedDialogue(first: [.completed(.reading), .questions(Self.twoQuestions)],
+                                       answers: [.success([.finished(Self.dream)])])
+        let viewModel = AnalysisViewModel(dreamID: id, service: service, store: InMemoryDreamStore(seed: []))
+        await viewModel.run()
+        #expect(service.state.resumed == [id])
+        #expect(service.state.analyzed == 0)
+        #expect(viewModel.questions == Self.twoQuestions)
+
+        await viewModel.skipAll()
+        #expect(viewModel.isFinished)
+    }
+
+    @Test func theJournalTagsAWaitingDreamAndOpensItsQuestions() throws {
+        var waiting = Self.dream
+        waiting.status = .awaitingAnswers
+        waiting.interpretation = nil
+        let appState = AppState(store: InMemoryPreferencesStore())
+        let journal = JournalViewModel(appState: appState, store: InMemoryDreamStore(seed: [waiting]))
+        let row = try #require(journal.sections.first?.rows.first)
+        #expect(row.awaitsAnswers)
+
+        journal.open(row)
+        #expect(appState.isRecordFlowPresented)
+        #expect(appState.dreamToAnswer == waiting.id)
+        #expect(appState.draftToRead == nil)
+    }
+}

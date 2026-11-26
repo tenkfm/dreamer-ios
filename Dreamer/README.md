@@ -236,6 +236,18 @@ or an `error` event) shows "Try again": the same `clientId` returns the failed d
 then calls `POST /v1/dreams/{id}/retry` before following it again. Closing the screen only stops
 listening; the backend finishes the dream anyway.
 
+Questions (IOS-15.2, `DreamQuestionsView.swift`): when the backend asks, the questions take the
+place of the orb and the checklist: each question with its options (option cards, since an answer
+can be 200 characters) and a Skip chip, then "Continue" (once every question has an answer or a
+Skip) and "Skip all" (every answer `null`). The answers go to `POST /answers` and the checklist
+carries on; a second round looks the same. "Try again" after a failure sends the same answers
+again, never a new dream. A dream left waiting shows "Waiting for your answers" in the journal; a
+tap opens Analysis on it (`AppState.answerQuestions`, `AnalysisViewModel(dreamID:)`), which gets
+the questions from the stream's snapshot or `/status`. No paywall check there: the server took the
+dream when it was told. The screen is built from the design system until the design arrives, and
+"Continue" is a placeholder for Tony's wording (Blockers). Debug: `-debugScreen questions`, and
+`-awaitingAnswers` with `-debugScreen journal`.
+
 Mock or live: `AppDependencies.live()` talks to the build's backend (`APIClient` + `TokenManager`
 with the Keychain) when the configuration has an API host. `-mockServices` (Debug and Staging
 builds) keeps every service local, as do previews, unit tests and Release until the production
@@ -787,7 +799,7 @@ xcrun simctl launch booted com.braincode.dreamer.io -debugScreen journal -night
 
 | Argument | Effect |
 |---|---|
-| `-debugScreen <name>` | Opens `welcome recordIntro understand quizGoal quizLens account paywall home journal library settings voice deleteAccount interpretation support symbol record details analysis paywallSheet` on mock data |
+| `-debugScreen <name>` | Opens `welcome recordIntro understand quizGoal quizLens account paywall home journal library settings voice deleteAccount interpretation support research symbol record details analysis questions paywallSheet` on mock data |
 | `-mockServices` / `-liveServices` | All mocks for a normal launch / the backend for a debug screen |
 | `-night`, `-day` | Force the appearance |
 | `-debugTime HH:mm` | Today at that time for the Home greeting |
@@ -801,6 +813,8 @@ xcrun simctl launch booted com.braincode.dreamer.io -debugScreen journal -night
 | `-debugAdvance` | The onboarding taps "Continue" by itself every 2.5 s, up to the account step |
 | `-videoReady`, `-videoPending` | With `-debugScreen interpretation`: the dream film ready (play button) or being made; `-videoURL <url>` gives the ready film a real MP4 |
 | `-premiumRequired` | The mock backend refuses a dream with PREMIUM_REQUIRED (the analysis screen's paywall state) |
+| `-noQuestions` | The mock analysis reads at once, as the server with `INTERPRET_KB=off` (otherwise it asks one question first) |
+| `-awaitingAnswers` | With `-debugScreen journal`: the newest dream waits for answers (its tag; a tap opens the questions) |
 | `-openLink <url>` | Opens a link at launch as if the system had routed it (`./run.sh link:"<url>"`), for sign-in links Safari keeps |
 | `-uiTesting`, `-uiTestOpenEmailLink` | UI tests: fresh preferences; the mock "opens" the sign-in link |
 | `-crashTestNonFatal`, `-crashTestCrash` | Sentry checks (Debug and Staging) |

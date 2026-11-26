@@ -328,7 +328,7 @@ struct ServerFallbackRecordTests {
         #expect(flow.step == .details)
         #expect(flow.details?.transcript == "I was flying over the sea.")
         flow.interpret(includeDetails: false)
-        let draft = try #require(flow.analysis).draft
+        let draft = try #require(flow.analysis?.draft)
         #expect(draft.recordingId == "rec_1")
     }
 

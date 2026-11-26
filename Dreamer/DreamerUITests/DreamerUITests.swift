@@ -108,6 +108,10 @@ final class DreamerUITests: XCTestCase {
         done.tap()
 
         tap(app.buttons["Skip"])
+        // The mock asks its one question before it reads, as the server does with INTERPRET_KB=on.
+        tap(app.buttons["Yes, often"], timeout: 15)
+        try audit(app)
+        tap(app.buttons["Continue"])
         tap(app.buttons["See my interpretation"], timeout: 20)
         let overline = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Your interpretation")).firstMatch
         XCTAssertTrue(overline.waitForExistence(timeout: 5))

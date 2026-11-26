@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// 10 Analysis: breathing sparkle orb and a checklist that fills in step by step.
+/// 10 Analysis: breathing sparkle orb and a checklist that fills in step by step. When the backend
+/// asks before it reads, its questions take the checklist's place (and the orb's, to leave them
+/// room) until they are answered or skipped.
 struct AnalysisView: View {
     var viewModel: AnalysisViewModel
     var onContinue: () -> Void
@@ -13,21 +15,30 @@ struct AnalysisView: View {
     var body: some View {
         FillingScrollView {
             VStack(spacing: 0) {
-                ZStack {
-                    FloatingSparkles()
-                    OrbView(glyph: .sparkle, size: .analysis)
+                if viewModel.questions == nil {
+                    ZStack {
+                        FloatingSparkles()
+                        OrbView(glyph: .sparkle, size: .analysis)
+                    }
+                    .padding(.top, 70)
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
                 }
-                .padding(.top, 70)
-                .accessibilityHidden(true)
 
                 Text("Reading your dream")
                     .textStyle(.display)
-                    .padding(.top, 40)
+                    .padding(.top, viewModel.questions == nil ? 40 : 70)
                     .accessibilityAddTraits(.isHeader)
 
-                stepsCard
-                    .padding(.top, 34)
-                    .padding(.horizontal, 40 - DS.Space.screen)
+                if let questions = viewModel.questions {
+                    DreamQuestionsList(viewModel: viewModel, questions: questions)
+                        .padding(.top, 30)
+                        .transition(.opacity.combined(with: .offset(y: 18)))
+                } else {
+                    stepsCard
+                        .padding(.top, 34)
+                        .padding(.horizontal, 40 - DS.Space.screen)
+                }
 
                 if showsWrittenText {
                     // The newest lines of the main lens while it is being written.
@@ -72,6 +83,11 @@ struct AnalysisView: View {
                     PrimaryButton(title: "Back to Home", action: onClose)
                         .padding(.horizontal, DS.Space.cta - DS.Space.screen)
                         .padding(.bottom, 8)
+                } else if viewModel.questions != nil {
+                    DreamQuestionsActions(viewModel: viewModel)
+                        .padding(.horizontal, DS.Space.cta - DS.Space.screen)
+                        .padding(.top, 24)
+                        .padding(.bottom, 8)
                 } else if viewModel.isFinished {
                     PrimaryButton(title: "See my interpretation", action: onContinue)
                         .padding(.horizontal, DS.Space.cta - DS.Space.screen)
@@ -108,6 +124,7 @@ struct AnalysisView: View {
             .padding(.horizontal, DS.Space.screen)
         }
         .animation(.soft(0.6), value: viewModel.isFinished)
+        .animation(.soft(0.6), value: viewModel.questions)
         .animation(.soft(0.6), value: showsWrittenText)
         .task { await viewModel.run() }
         .fullScreenCover(isPresented: $isPaywallPresented) {

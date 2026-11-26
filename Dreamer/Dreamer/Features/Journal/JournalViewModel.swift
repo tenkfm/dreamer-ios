@@ -36,6 +36,8 @@ final class JournalViewModel {
         var snippet: String?
         /// A told dream that was never read: shown with its own tag, opens Analysis on tap.
         var pendingDraft: DreamDraft?
+        /// The backend waits for the user's answers before it reads: its own tag, opens the questions.
+        var awaitsAnswers = false
     }
 
     /// One week of the journal (`weekOf` = its Monday).
@@ -237,7 +239,8 @@ final class JournalViewModel {
             assetName: dream.assetName,
             thumbnailURL: dream.thumbnailURL,
             emotion: dream.emotions.first,
-            snippet: hasSearchTerms ? dream.snippet : nil)
+            snippet: hasSearchTerms ? dream.snippet : nil,
+            awaitsAnswers: dream.status == .awaitingAnswers)
     }
 
     private func row(_ pending: DraftQueue.Pending) -> Row {
@@ -308,6 +311,8 @@ final class JournalViewModel {
     func open(_ row: Row) {
         if let draft = row.pendingDraft {
             appState.readDraft(draft)
+        } else if row.awaitsAnswers {
+            appState.answerQuestions(of: row.id)
         } else {
             appState.push(.interpretation(row.id), on: .journal)
         }
