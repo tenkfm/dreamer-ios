@@ -56,6 +56,12 @@ struct SupportScreenTests {
                     continuation.finish()
                 }
             }
+            func answer(dreamId: Dream.ID, round: Int, answers: [DreamAnswer]) -> AsyncThrowingStream<AnalysisProgress, Error> {
+                AsyncThrowingStream { $0.finish() }
+            }
+            func resume(dreamId: Dream.ID) -> AsyncThrowingStream<AnalysisProgress, Error> {
+                AsyncThrowingStream { $0.finish() }
+            }
         }
         let viewModel = AnalysisViewModel(draft: DreamDraft(transcript: "A dream"), service: FlaggedAnalysis(),
                                           store: InMemoryDreamStore(seed: []))

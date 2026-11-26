@@ -18,6 +18,8 @@ final class AnalysisViewModel {
 
     /// The dream could not be sent (no connection): it waits in the draft queue.
     private(set) var isSavedOffline = false
+    /// The backend asks before it reads (IOS-15).
+    private(set) var questions: DreamQuestions?
 
     let draft: DreamDraft
     private let service: any DreamAnalysisService
@@ -63,6 +65,8 @@ final class AnalysisViewModel {
                     completed.insert(step)
                 case .writing(let text):
                     writtenText = text
+                case .questions(let asked):
+                    questions = asked
                 case .finished(let dream):
                     // A crisis-flagged dream gets the support screen: no reading stays in view.
                     if dream.interpretation?.safetyFlag == true { writtenText = "" }

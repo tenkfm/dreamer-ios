@@ -42,9 +42,16 @@ extension SpeechService {
     func discardRecording() { stop() }
 }
 
-/// Turns a draft into an interpreted dream, reporting progress step by step.
+/// Turns a draft into an interpreted dream, reporting progress step by step. The backend may stop
+/// to ask questions first (`.questions` ends the stream): `answer` sends them and carries on.
 protocol DreamAnalysisService: Sendable {
     func analyze(_ draft: DreamDraft) -> AsyncThrowingStream<AnalysisProgress, Error>
+    /// One round of answers (nil = Skip; all nil = Skip all), then the same progress as `analyze`:
+    /// steps, the text, another round of questions or the finished dream.
+    func answer(dreamId: Dream.ID, round: Int, answers: [DreamAnswer]) -> AsyncThrowingStream<AnalysisProgress, Error>
+    /// A dream already on the server that is still being read or waits for answers (opened from
+    /// the journal): its questions, or its progress up to the finished dream.
+    func resume(dreamId: Dream.ID) -> AsyncThrowingStream<AnalysisProgress, Error>
 }
 
 /// The user's dreams: the journal list (newest first) and the dreams opened in full. Reads are

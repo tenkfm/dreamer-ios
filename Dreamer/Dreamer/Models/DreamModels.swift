@@ -95,8 +95,46 @@ struct Interpretation: Codable, Hashable, Sendable {
     var readDurations: [Lens: TimeInterval]
     /// A crisis-flagged dream shows the support screen instead of a mystical reading.
     var safetyFlag: Bool = false
+    /// The Psychology lens as a reading of research papers, with numbered sources. Nil when the
+    /// server has it off, for a crisis or when the reading failed: `texts[.psychology]` is shown.
+    var research: ResearchReading? = nil
 
     func text(for lens: Lens) -> String { texts[lens] ?? "" }
+}
+
+/// What research found that fits this dream and this person (BE-17). `sections[].text` carries
+/// markers like `[1]` and `[1, 2]` that match `sources[].n`.
+struct ResearchReading: Codable, Hashable, Sendable {
+    struct Section: Codable, Hashable, Sendable {
+        var heading: String
+        var text: String
+    }
+
+    var opening: String
+    var sections: [Section]
+    /// How the dream may show in the day ahead.
+    var day: String
+    /// A question to reflect on.
+    var question: String
+    /// What would have made the reading surer (an important question was skipped).
+    var unknown: String?
+    var sources: [ResearchSource]
+
+    func source(_ number: Int) -> ResearchSource? { sources.first { $0.n == number } }
+}
+
+/// A paper the reading cites.
+struct ResearchSource: Codable, Hashable, Sendable, Identifiable {
+    var n: Int
+    var title: String
+    var year: Int?
+    var journal: String?
+    /// The DOI link; nil when the paper has none.
+    var url: URL?
+    /// What the paper found, in our own words.
+    var finding: String
+
+    var id: Int { n }
 }
 
 struct Dream: Identifiable, Codable, Hashable, Sendable {
@@ -186,5 +224,8 @@ enum AnalysisProgress: Sendable {
     case completed(AnalysisStep)
     /// The main lens as written so far (streamed; replaces the previous value).
     case writing(String)
+    /// The backend asks before it reads; the stream ends here. The answers go to
+    /// `DreamAnalysisService.answer`, which carries on with the same progress.
+    case questions(DreamQuestions)
     case finished(Dream)
 }

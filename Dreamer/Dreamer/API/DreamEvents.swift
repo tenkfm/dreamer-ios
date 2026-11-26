@@ -7,9 +7,20 @@ enum DreamEvent: Sendable, Equatable {
     /// Text of the main lens as it is written. `reset` = discard what was received so far (the
     /// backend switched to its fallback provider); it comes with an empty delta.
     case text(lens: Lens, delta: String, reset: Bool)
+    /// Questions before the research reading (a dream created with `dialogue: true`). The server
+    /// closes the stream after it: answer with `POST /answers`, then open the stream again.
+    case questions(DreamQuestions)
     /// Done: the whole dream.
     case ready(Dream)
     case failed(APIErrorCode, message: String)
+
+    /// Nothing more comes on this connection.
+    var endsStream: Bool {
+        switch self {
+        case .questions, .ready, .failed: true
+        case .step, .text: false
+        }
+    }
 }
 
 // MARK: - Server-Sent Events parsing
@@ -69,6 +80,9 @@ extension DreamEvent {
         case "ready":
             struct Ready: Decodable { let dream: Components.Schemas.DreamDetail }
             return .ready(try Dream(try contractDecoder.decode(Ready.self, from: data).dream))
+        case "questions":
+            let payload = try contractDecoder.decode(Components.Schemas.DreamStatusResponse.QuestionsPayload.self, from: data)
+            return DreamQuestions(payload).map(DreamEvent.questions)
         case "error":
             struct Failure: Decodable { let code: String; let message: String }
             let failure = try JSONDecoder().decode(Failure.self, from: data)
@@ -79,7 +93,7 @@ extension DreamEvent {
     }
 
     /// Decodes generated contract types outside the generated client (dates as the API writes them).
-    private static let contractDecoder: JSONDecoder = {
+    static let contractDecoder: JSONDecoder = {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let string = try decoder.singleValueContainer().decode(String.self)
@@ -95,8 +109,8 @@ extension DreamEvent {
 // MARK: - Stream
 
 extension APIClient {
-    /// One connection to the dream's event stream. Ends after `ready` / `failed`, or when the
-    /// server closes it (after 120 s) - the caller then falls back to polling.
+    /// One connection to the dream's event stream. Ends after `questions` / `ready` / `failed`, or
+    /// when the server closes it (after 120 s) - the caller then falls back to polling.
     func dreamEventStream(id dreamID: UUID) -> AsyncThrowingStream<DreamEvent, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -114,8 +128,7 @@ extension APIClient {
                         line.removeAll(keepingCapacity: true)
                         guard let message = parser.consume(line: text), let event = try DreamEvent.decode(message) else { continue }
                         continuation.yield(event)
-                        if case .ready = event { break }
-                        if case .failed = event { break }
+                        if event.endsStream { break }
                     }
                     continuation.finish()
                 } catch {

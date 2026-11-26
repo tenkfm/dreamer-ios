@@ -156,7 +156,7 @@ final class AppDependencies {
             return AppDependencies(
                 mode: .mock,
                 dreamStore: dreamStore,
-                analysis: MockDreamAnalysisService(failure: mockAnalysisFailure()),
+                analysis: MockDreamAnalysisService(failure: mockAnalysisFailure(), questions: mockQuestions()),
                 purchases: MockPurchaseService(),
                 catalog: MockSymbolCatalog(),
                 imageSaver: PhotoLibraryImageSaver(),
@@ -300,6 +300,12 @@ final class AppDependencies {
 
     /// Debug `-premiumRequired`: the mock backend refuses the dream with PREMIUM_REQUIRED, to see
     /// the analysis screen's paywall state and its way back to Home.
+    /// Mock mode asks the server mock's one question before the reading; `-noQuestions` reads at
+    /// once, as the server does with `INTERPRET_KB=off`.
+    private static func mockQuestions() -> DreamQuestions? {
+        ProcessInfo.processInfo.arguments.contains("-noQuestions") ? nil : MockData.questions
+    }
+
     private static func mockAnalysisFailure() -> APIError? {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-premiumRequired") {

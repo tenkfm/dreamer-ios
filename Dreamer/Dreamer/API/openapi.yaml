@@ -1,10 +1,11 @@
-# Normalized copy of the Dreamer API contract 1.6.2 (dreamer-platform openapi.yaml).
-# Written by scripts/sync-openapi.sh - do not edit. Only change: nullable `anyOf [X, null]`
-# values became optional `X` (see scripts/normalize_openapi.py).
+# Normalized copy of the Dreamer API contract 1.6.3 (dreamer-platform openapi.yaml).
+# Written by scripts/sync-openapi.sh - do not edit. Only changes: nullable `anyOf [X, null]`
+# values became optional `X`, and the enums in OPEN_ENUMS accept unknown values
+# (see scripts/normalize_openapi.py).
 openapi: 3.1.0
 info:
   title: Dreamer API
-  version: 1.6.2
+  version: 1.6.3
   description: 'API of the Dreamer iOS app (phase 1, app2app). Generated from the zod schemas in packages/shared - do not
     edit by hand; run `pnpm contract`.
 
@@ -843,7 +844,9 @@ paths:
         another (201). Follow progress with /events or /status. Needs premium, or a free interpretation left (paywall variant
         `oneFree`): otherwise 402 PREMIUM_REQUIRED with `{ paywallVariant, freeInterpretationsLeft: 0 }`. At most `AI_LIMIT_INTERPRETATIONS_PER_DAY`
         new dreams per local day (default 10): over it, 429 RATE_LIMITED with `RateLimitDetails` (limit, max, resetAt); a
-        replay never counts.'
+        replay never counts. `dialogue: true` (BE-17): the app can answer questions before the reading - the dream may stop
+        at `awaiting_answers` with up to 3 questions (event `questions`, /status `questions`), at most twice; without it the
+        dream is read in one go.'
       security:
       - bearer: []
       parameters:
@@ -876,6 +879,7 @@ paths:
                 - confusion
                 recurrence: sometimes
                 someoneSpecific: true
+              dialogue: true
       responses:
         '200':
           description: Already created with this clientId
@@ -928,6 +932,30 @@ paths:
                     icon: person
                     keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together.
+                      Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                    - heading: Grief and connection
+                      text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional
+                        work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                    - n: 1
+                      title: 'Dreams of the deceased: A scoping and mixed-methods systematic review'
+                      year: 2026
+                      journal: Sleep Medicine
+                      url: https://doi.org/10.1016/j.sleep.2026.108787
+                      finding: Dreaming of deceased loved ones was common across cultures and often served grief processing,
+                        such as comfort, guidance and a sense of continued connection.
+                    - n: 2
+                      title: 'Through a Glass Darkly: Images of the Dead in Dreams'
+                      year: 1992
+                      journal: OMEGA - Journal of Death and Dying
+                      url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                      finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1278,6 +1306,30 @@ paths:
                     icon: person
                     keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together.
+                      Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                    - heading: Grief and connection
+                      text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional
+                        work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                    - n: 1
+                      title: 'Dreams of the deceased: A scoping and mixed-methods systematic review'
+                      year: 2026
+                      journal: Sleep Medicine
+                      url: https://doi.org/10.1016/j.sleep.2026.108787
+                      finding: Dreaming of deceased loved ones was common across cultures and often served grief processing,
+                        such as comfort, guidance and a sense of continued connection.
+                    - n: 2
+                      title: 'Through a Glass Darkly: Images of the Dead in Dreams'
+                      year: 1992
+                      journal: OMEGA - Journal of Death and Dying
+                      url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                      finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1428,6 +1480,30 @@ paths:
                     icon: person
                     keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together.
+                      Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                    - heading: Grief and connection
+                      text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional
+                        work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                    - n: 1
+                      title: 'Dreams of the deceased: A scoping and mixed-methods systematic review'
+                      year: 2026
+                      journal: Sleep Medicine
+                      url: https://doi.org/10.1016/j.sleep.2026.108787
+                      finding: Dreaming of deceased loved ones was common across cultures and often served grief processing,
+                        such as comfort, guidance and a sense of continued connection.
+                    - n: 2
+                      title: 'Through a Glass Darkly: Images of the Dead in Dreams'
+                      year: 1992
+                      journal: OMEGA - Journal of Death and Dying
+                      url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                      finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: ready
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -1577,11 +1653,12 @@ paths:
       tags:
       - Dreams
       summary: Live progress of the interpretation (Server-Sent Events)
-      description: 'The first event is a snapshot of the current state (`step`, or at once `ready`/`error` for a finished
-        dream), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens, delta} (main lens as it is
-        written; `reset: true` means drop what was shown - the provider restarted), `ready` {dream}, `error` {code, message}.
-        Comment lines (`: keep-alive`) every 15 s. The stream ends after `ready`/`error` or after 120 s; if it drops or ends
-        early, poll /status every 2 s.'
+      description: 'The first event is a snapshot of the current state (`step`, or at once `ready`/`error`/`questions` for
+        a dream that is finished or waiting), so reconnecting never loses anything. Then: `step` {analysisStep}, `text` {lens,
+        delta} (main lens as it is written; `reset: true` means drop what was shown - the provider restarted), `questions`
+        {round, questions} (only for a dream created with `dialogue: true`: show them, POST /answers, then open the stream
+        again), `ready` {dream}, `error` {code, message}. Comment lines (`: keep-alive`) every 15 s. The stream ends after
+        `ready`/`error`/`questions` or after 120 s; if it drops or ends early, poll /status every 2 s.'
       security:
       - bearer: []
       parameters:
@@ -1678,10 +1755,112 @@ paths:
                 $ref: '#/components/schemas/DreamStatusResponse'
               example:
                 id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
+                status: awaiting_answers
+                analysisStep: 2
+                title: null
+                errorCode: null
+                questions:
+                  round: 1
+                  questions:
+                  - id: r1q1
+                    text: Is this dream connected to someone you have lost?
+                    options:
+                    - Yes, someone who passed away
+                    - No, they are living
+        '400':
+          description: 'Error: VALIDATION_FAILED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: VALIDATION_FAILED
+                  message: See the code
+        '401':
+          description: 'Error: AUTH_REQUIRED, AUTH_INVALID_TOKEN'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: AUTH_REQUIRED
+                  message: See the code
+        '404':
+          description: 'Error: NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: See the code
+        '429':
+          description: 'Error: RATE_LIMITED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: RATE_LIMITED
+                  message: See the code
+        '500':
+          description: 'Error: INTERNAL_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: See the code
+  /v1/dreams/{id}/answers:
+    post:
+      operationId: answerDream
+      tags:
+      - Dreams
+      summary: Answer the questions asked before the reading
+      description: 'For a dream in `awaiting_answers` (created with `dialogue: true`): one entry per question of the round,
+        `answer` one of its options or the person’s own words, `null` for Skip - "Skip all" is every answer null. The reading
+        goes on (202, status `analyzing`); open /events again. Up to two rounds. Answers to a round that is no longer waiting
+        change nothing and return the current status, so a retried POST is safe.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerDream'
+            example:
+              round: 1
+              answers:
+              - id: r1q1
+                answer: Yes, someone who passed away
+      responses:
+        '202':
+          description: The reading goes on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DreamStatusResponse'
+              example:
+                id: 0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f
                 status: analyzing
                 analysisStep: 2
                 title: null
                 errorCode: null
+                questions: null
         '400':
           description: 'Error: VALIDATION_FAILED'
           content:
@@ -1773,6 +1952,7 @@ paths:
                 analysisStep: 0
                 title: null
                 errorCode: null
+                questions: null
         '400':
           description: 'Error: VALIDATION_FAILED'
           content:
@@ -1916,6 +2096,30 @@ paths:
                     icon: person
                     keyword: voice
                   safetyFlag: false
+                  research:
+                    opening: Returning to a family home in a dream can bring old memories and unsettled feelings together.
+                      Hearing your name called through changing hallways often mirrors the quiet weight of grief.
+                    sections:
+                    - heading: Grief and connection
+                      text: Dreaming of loved ones who have died is common across cultures and often helps with the emotional
+                        work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2].
+                    day: You might notice moments today when familiar places bring a memory of your grandmother back.
+                    question: What would you want to say to the voice calling from below?
+                    unknown: null
+                    sources:
+                    - n: 1
+                      title: 'Dreams of the deceased: A scoping and mixed-methods systematic review'
+                      year: 2026
+                      journal: Sleep Medicine
+                      url: https://doi.org/10.1016/j.sleep.2026.108787
+                      finding: Dreaming of deceased loved ones was common across cultures and often served grief processing,
+                        such as comfort, guidance and a sense of continued connection.
+                    - n: 2
+                      title: 'Through a Glass Darkly: Images of the Dead in Dreams'
+                      year: 1992
+                      journal: OMEGA - Journal of Death and Dying
+                      url: https://doi.org/10.2190/h9g7-7ak5-15tf-2awa
+                      finding: Dreams of the deceased often feature messages, a description of the death or a final farewell.
                 image:
                   status: pending
                   url: https://media.example.com/dreams/0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f/image-v1.webp
@@ -2992,22 +3196,32 @@ paths:
                 categories:
                 - popular
                 - fear
-                description: One of the most common dreams there is. Teeth are how we bite into the world and how we smile
-                  at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how
-                  others see you.
+                description: One of the most common dreams there is. Teeth are how you bite into the world and how you smile
+                  at it, so losing them often shows up when you feel your grip on a situation slipping, or worry about how
+                  others see you. The details shift the reading. Teeth crumbling in your hand can point to slow, wearing stress,
+                  while a single loose tooth may be one specific worry. Losing them in front of people leans toward embarrassment
+                  or a fear of being judged. Spitting them out without pain often comes in a season of change you have not
+                  fully named yet. If a dentist visit is coming up, the dream may simply be borrowing that.
                 question: Where in your life do you feel less in control than you would like?
                 lenses:
                   psychology: 'Losing teeth tends to appear in periods of pressure about control or appearance: a new job,
-                    a conflict, a moment of being watched. The anxiety is real, but it is about confidence, not about your
-                    health.'
+                    a conflict, a moment of being watched or evaluated. Dreams often carry the emotional tone of waking life
+                    forward, so a week of feeling exposed or unsure can surface as this very physical image. The anxiety is
+                    real, but it is about confidence and self-image, not about your health. Noticing when you feel least in
+                    charge during the day can make the dream easier to understand.'
                   spiritual: Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly
-                    is ready to be released, making room for a softer, more honest way of meeting the world.
-                  dreamBook: 'Teeth falling out: worry that will pass. One tooth: news from a relative. Teeth growing back:
-                    recovery after a loss. Painless loss: a change you will be glad of later.'
+                    - a role, an image of yourself, a need to look composed - may be ready to be released. Like a child losing
+                    milk teeth before stronger ones come through, the dream can point to a passage rather than a loss, making
+                    room for a softer, more honest way of meeting the world.
+                  dreamBook: 'Teeth falling out: worry that will pass. One tooth: news from a relative. Several teeth at once:
+                    many small tasks pressing together. Teeth crumbling: tiredness that asks for rest. Teeth growing back:
+                    recovery after a loss. Painless loss: a change you will be glad of later. Teeth in your hand: a decision
+                    you are holding onto. A loose tooth you fix: a problem solved by acting early.'
                 related:
                 - falling
                 - naked-in-public
                 - hair
+                - mirror
         '400':
           description: 'Error: VALIDATION_FAILED'
           content:
@@ -3862,6 +4076,32 @@ components:
       name: secret
       description: KIE_CALLBACK_SECRET
   schemas:
+    AnswerDream:
+      type: object
+      properties:
+        round:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        answers:
+          maxItems: 3
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                minLength: 1
+                maxLength: 20
+              answer:
+                type: string
+                minLength: 1
+                maxLength: 200
+            required:
+            - id
+      required:
+      - round
+      - answers
     ApiError:
       type: object
       properties:
@@ -3999,6 +4239,8 @@ components:
         recordingId:
           type: string
           format: uuid
+        dialogue:
+          type: boolean
       required:
       - clientId
       - text
@@ -4236,6 +4478,7 @@ components:
                 - library
                 - eval
                 - web_interpret
+                - kb
               calls:
                 type: integer
                 minimum: -9007199254740991
@@ -4363,6 +4606,69 @@ components:
                 - keyword
             safetyFlag:
               type: boolean
+            research:
+              type: object
+              properties:
+                opening:
+                  type: string
+                sections:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      heading:
+                        type: string
+                      text:
+                        type: string
+                    required:
+                    - heading
+                    - text
+                day:
+                  type: string
+                question:
+                  type: string
+                unknown:
+                  type:
+                  - string
+                  - 'null'
+                sources:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      n:
+                        type: integer
+                        minimum: 1
+                        maximum: 9007199254740991
+                      title:
+                        type: string
+                      year:
+                        type: integer
+                        minimum: -9007199254740991
+                        maximum: 9007199254740991
+                      journal:
+                        type:
+                        - string
+                        - 'null'
+                      url:
+                        type:
+                        - string
+                        - 'null'
+                      finding:
+                        type: string
+                    required:
+                    - n
+                    - title
+                    - journal
+                    - url
+                    - finding
+              required:
+              - opening
+              - sections
+              - day
+              - question
+              - unknown
+              - sources
           required:
           - lenses
           - forYou
@@ -4537,11 +4843,14 @@ components:
       required:
       - items
     DreamStatus:
-      type: string
-      enum:
-      - analyzing
-      - ready
-      - failed
+      anyOf:
+      - type: string
+        enum:
+        - analyzing
+        - awaiting_answers
+        - ready
+        - failed
+      - type: string
     DreamStatusResponse:
       type: object
       properties:
@@ -4560,6 +4869,35 @@ components:
           - 'null'
         errorCode:
           $ref: '#/components/schemas/ApiErrorCode'
+        questions:
+          type: object
+          properties:
+            round:
+              type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            questions:
+              minItems: 1
+              maxItems: 3
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  text:
+                    type: string
+                  options:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - id
+                - text
+                - options
+          required:
+          - round
+          - questions
       required:
       - id
       - status

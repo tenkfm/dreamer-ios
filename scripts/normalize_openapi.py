@@ -10,11 +10,29 @@ generated types. The rewrite is purely mechanical:
 - such a property is removed from its object's `required` list, so the generated Swift property
   is optional and decoded with `decodeIfPresent` - a JSON `null` decodes as `nil`.
 
+One more rule, for the string enums in OPEN_ENUMS: `{type: string, enum: [...]}` becomes
+`anyOf: [{type: string, enum: [...]}, {type: string}]`. The generator makes a closed Swift enum
+of a plain enum, so a value this build does not know (a dream in a status added after it, read on
+another device) failed the whole answer - one such dream emptied the journal page. With the extra
+string branch the generated type keeps the known case or the raw string.
+
 Nothing else changes. Needs PyYAML (`pip3 install pyyaml`).
 """
 import sys
 
 import yaml
+
+
+# Component schemas whose values the backend may extend while old builds are in use.
+OPEN_ENUMS = {"DreamStatus"}
+
+
+def open_enums(contract):
+    schemas = contract.get("components", {}).get("schemas", {})
+    for name in OPEN_ENUMS:
+        schema = schemas.get(name)
+        if isinstance(schema, dict) and schema.get("type") == "string" and "enum" in schema:
+            schemas[name] = {"anyOf": [schema, {"type": "string"}]}
 
 
 def is_null(schema):
@@ -75,10 +93,12 @@ def main(source, target):
     contract = yaml.safe_load(open(source))
     version = contract.get("info", {}).get("version", "?")
     normalized = walk(contract)
+    open_enums(normalized)
     header = (
         f"# Normalized copy of the Dreamer API contract {version} (dreamer-platform openapi.yaml).\n"
-        "# Written by scripts/sync-openapi.sh - do not edit. Only change: nullable `anyOf [X, null]`\n"
-        "# values became optional `X` (see scripts/normalize_openapi.py).\n"
+        "# Written by scripts/sync-openapi.sh - do not edit. Only changes: nullable `anyOf [X, null]`\n"
+        "# values became optional `X`, and the enums in OPEN_ENUMS accept unknown values\n"
+        "# (see scripts/normalize_openapi.py).\n"
     )
     with open(target, "w") as out:
         out.write(header)

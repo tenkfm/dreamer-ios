@@ -1,4 +1,44 @@
 {
+  "answerDream": {
+    "202": {
+      "analysisStep": 2,
+      "errorCode": null,
+      "id": "0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f",
+      "questions": null,
+      "status": "analyzing",
+      "title": null
+    },
+    "400": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "See the code"
+      }
+    },
+    "401": {
+      "error": {
+        "code": "AUTH_REQUIRED",
+        "message": "See the code"
+      }
+    },
+    "404": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "See the code"
+      }
+    },
+    "429": {
+      "error": {
+        "code": "RATE_LIMITED",
+        "message": "See the code"
+      }
+    },
+    "500": {
+      "error": {
+        "code": "INTERNAL_ERROR",
+        "message": "See the code"
+      }
+    }
+  },
   "attestChallenge": {
     "200": {
       "challenge": "b3JhbmdlLWx1bmFyLXN0YWlycy1kcmVhbQ",
@@ -58,6 +98,36 @@
           "dreamBook": "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week.",
           "psychology": "Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother\u2019s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.",
           "spiritual": "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+        },
+        "research": {
+          "day": "You might notice moments today when familiar places bring a memory of your grandmother back.",
+          "opening": "Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.",
+          "question": "What would you want to say to the voice calling from below?",
+          "sections": [
+            {
+              "heading": "Grief and connection",
+              "text": "Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2]."
+            }
+          ],
+          "sources": [
+            {
+              "finding": "Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.",
+              "journal": "Sleep Medicine",
+              "n": 1,
+              "title": "Dreams of the deceased: A scoping and mixed-methods systematic review",
+              "url": "https://doi.org/10.1016/j.sleep.2026.108787",
+              "year": 2026
+            },
+            {
+              "finding": "Dreams of the deceased often feature messages, a description of the death or a final farewell.",
+              "journal": "OMEGA - Journal of Death and Dying",
+              "n": 2,
+              "title": "Through a Glass Darkly: Images of the Dead in Dreams",
+              "url": "https://doi.org/10.2190/h9g7-7ak5-15tf-2awa",
+              "year": 1992
+            }
+          ],
+          "unknown": null
         },
         "safetyFlag": false,
         "symbols": [
@@ -260,7 +330,20 @@
       "analysisStep": 2,
       "errorCode": null,
       "id": "0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f",
-      "status": "analyzing",
+      "questions": {
+        "questions": [
+          {
+            "id": "r1q1",
+            "options": [
+              "Yes, someone who passed away",
+              "No, they are living"
+            ],
+            "text": "Is this dream connected to someone you have lost?"
+          }
+        ],
+        "round": 1
+      },
+      "status": "awaiting_answers",
       "title": null
     },
     "400": {
@@ -402,6 +485,36 @@
           "psychology": "Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother\u2019s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.",
           "spiritual": "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
         },
+        "research": {
+          "day": "You might notice moments today when familiar places bring a memory of your grandmother back.",
+          "opening": "Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.",
+          "question": "What would you want to say to the voice calling from below?",
+          "sections": [
+            {
+              "heading": "Grief and connection",
+              "text": "Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2]."
+            }
+          ],
+          "sources": [
+            {
+              "finding": "Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.",
+              "journal": "Sleep Medicine",
+              "n": 1,
+              "title": "Dreams of the deceased: A scoping and mixed-methods systematic review",
+              "url": "https://doi.org/10.1016/j.sleep.2026.108787",
+              "year": 2026
+            },
+            {
+              "finding": "Dreams of the deceased often feature messages, a description of the death or a final farewell.",
+              "journal": "OMEGA - Journal of Death and Dying",
+              "n": 2,
+              "title": "Through a Glass Darkly: Images of the Dead in Dreams",
+              "url": "https://doi.org/10.2190/h9g7-7ak5-15tf-2awa",
+              "year": 1992
+            }
+          ],
+          "unknown": null
+        },
         "safetyFlag": false,
         "symbols": [
           {
@@ -540,20 +653,21 @@
         "popular",
         "fear"
       ],
-      "description": "One of the most common dreams there is. Teeth are how we bite into the world and how we smile at it, so losing them often shows up when you feel you are losing grip on a situation, or worry about how others see you.",
+      "description": "One of the most common dreams there is. Teeth are how you bite into the world and how you smile at it, so losing them often shows up when you feel your grip on a situation slipping, or worry about how others see you. The details shift the reading. Teeth crumbling in your hand can point to slow, wearing stress, while a single loose tooth may be one specific worry. Losing them in front of people leans toward embarrassment or a fear of being judged. Spitting them out without pain often comes in a season of change you have not fully named yet. If a dentist visit is coming up, the dream may simply be borrowing that.",
       "icon": "person",
       "imageUrl": "https://media.example.com/library/teeth-falling-out.webp",
       "lenses": {
-        "dreamBook": "Teeth falling out: worry that will pass. One tooth: news from a relative. Teeth growing back: recovery after a loss. Painless loss: a change you will be glad of later.",
-        "psychology": "Losing teeth tends to appear in periods of pressure about control or appearance: a new job, a conflict, a moment of being watched. The anxiety is real, but it is about confidence, not about your health.",
-        "spiritual": "Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly is ready to be released, making room for a softer, more honest way of meeting the world."
+        "dreamBook": "Teeth falling out: worry that will pass. One tooth: news from a relative. Several teeth at once: many small tasks pressing together. Teeth crumbling: tiredness that asks for rest. Teeth growing back: recovery after a loss. Painless loss: a change you will be glad of later. Teeth in your hand: a decision you are holding onto. A loose tooth you fix: a problem solved by acting early.",
+        "psychology": "Losing teeth tends to appear in periods of pressure about control or appearance: a new job, a conflict, a moment of being watched or evaluated. Dreams often carry the emotional tone of waking life forward, so a week of feeling exposed or unsure can surface as this very physical image. The anxiety is real, but it is about confidence and self-image, not about your health. Noticing when you feel least in charge during the day can make the dream easier to understand.",
+        "spiritual": "Teeth falling away can mark the end of an old way of holding on. Something you gripped tightly - a role, an image of yourself, a need to look composed - may be ready to be released. Like a child losing milk teeth before stronger ones come through, the dream can point to a passage rather than a loss, making room for a softer, more honest way of meeting the world."
       },
       "meaning": "Control and self-image",
       "question": "Where in your life do you feel less in control than you would like?",
       "related": [
         "falling",
         "naked-in-public",
-        "hair"
+        "hair",
+        "mirror"
       ],
       "slug": "teeth-falling-out",
       "title": "Teeth falling out"
@@ -1219,6 +1333,36 @@
           "psychology": "Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother\u2019s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.",
           "spiritual": "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
         },
+        "research": {
+          "day": "You might notice moments today when familiar places bring a memory of your grandmother back.",
+          "opening": "Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.",
+          "question": "What would you want to say to the voice calling from below?",
+          "sections": [
+            {
+              "heading": "Grief and connection",
+              "text": "Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2]."
+            }
+          ],
+          "sources": [
+            {
+              "finding": "Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.",
+              "journal": "Sleep Medicine",
+              "n": 1,
+              "title": "Dreams of the deceased: A scoping and mixed-methods systematic review",
+              "url": "https://doi.org/10.1016/j.sleep.2026.108787",
+              "year": 2026
+            },
+            {
+              "finding": "Dreams of the deceased often feature messages, a description of the death or a final farewell.",
+              "journal": "OMEGA - Journal of Death and Dying",
+              "n": 2,
+              "title": "Through a Glass Darkly: Images of the Dead in Dreams",
+              "url": "https://doi.org/10.2190/h9g7-7ak5-15tf-2awa",
+              "year": 1992
+            }
+          ],
+          "unknown": null
+        },
         "safetyFlag": false,
         "symbols": [
           {
@@ -1468,6 +1612,7 @@
       "analysisStep": 0,
       "errorCode": null,
       "id": "0b7e9d3c-1a2f-4c5d-8e6f-7a8b9c0d1e2f",
+      "questions": null,
       "status": "analyzing",
       "title": null
     },
@@ -1761,6 +1906,36 @@
           "dreamBook": "Stairs going down: a time of reflection before a change. An old family house: news from family, or a return to an old question. Hearing your name called: an important message is near, so listen to the people close to you this week.",
           "psychology": "Endless stairs in a familiar house often appear when you are working through something slowly, one step at a time, without seeing where it ends. Your grandmother\u2019s house points to roots and safety. The voice calling from below is a part of you asking for attention - a feeling or a decision you keep postponing.",
           "spiritual": "Going down stairs is a classic image of a journey inward, toward memory and intuition. A house that keeps growing suggests your inner world is larger than you let yourself explore. The calling voice is often read as guidance: something from your past holds wisdom for your present."
+        },
+        "research": {
+          "day": "You might notice moments today when familiar places bring a memory of your grandmother back.",
+          "opening": "Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.",
+          "question": "What would you want to say to the voice calling from below?",
+          "sections": [
+            {
+              "heading": "Grief and connection",
+              "text": "Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2]."
+            }
+          ],
+          "sources": [
+            {
+              "finding": "Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection.",
+              "journal": "Sleep Medicine",
+              "n": 1,
+              "title": "Dreams of the deceased: A scoping and mixed-methods systematic review",
+              "url": "https://doi.org/10.1016/j.sleep.2026.108787",
+              "year": 2026
+            },
+            {
+              "finding": "Dreams of the deceased often feature messages, a description of the death or a final farewell.",
+              "journal": "OMEGA - Journal of Death and Dying",
+              "n": 2,
+              "title": "Through a Glass Darkly: Images of the Dead in Dreams",
+              "url": "https://doi.org/10.2190/h9g7-7ak5-15tf-2awa",
+              "year": 1992
+            }
+          ],
+          "unknown": null
         },
         "safetyFlag": false,
         "symbols": [

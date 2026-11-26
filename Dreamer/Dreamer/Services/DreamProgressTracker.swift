@@ -1,6 +1,7 @@
 import Foundation
 
-/// Follows a dream from "analyzing" to "ready": the live event stream first, then polling
+/// Follows a dream from "analyzing" to "ready" (or to its questions, which end the stream until
+/// they are answered): the live event stream first, then polling
 /// `/status` when the stream ends early or the connection drops. A network gap in the middle of
 /// the analysis never loses the result - polling keeps trying until the dream is ready or failed,
 /// or the caller stops listening (leaving the screen cancels it; the server keeps working).
@@ -27,16 +28,13 @@ struct DreamProgressTracker: Sendable {
         }
     }
 
-    /// True when the stream delivered the end (ready or failed).
+    /// True when the stream delivered the end (questions, ready or failed).
     private func streamLive(_ dreamID: UUID, into continuation: AsyncThrowingStream<DreamEvent, any Error>.Continuation)
     async throws -> Bool {
         do {
             for try await event in client.dreamEventStream(id: dreamID) {
                 continuation.yield(event)
-                switch event {
-                case .ready, .failed: return true
-                case .step, .text: continue
-                }
+                if event.endsStream { return true }
             }
             return false
         } catch let error as APIError {
@@ -65,7 +63,13 @@ struct DreamProgressTracker: Sendable {
                 case .failed:
                     continuation.yield(.failed(progress.errorCode ?? .dreamFailed, message: ""))
                     return
-                case .analyzing:
+                case .awaitingAnswers:
+                    // Without questions there is nothing to answer yet: keep asking.
+                    if let questions = progress.questions {
+                        continuation.yield(.questions(questions))
+                        return
+                    }
+                case .analyzing, .unknown:
                     break
                 }
             } catch {

@@ -74,11 +74,14 @@ Build products go to `build/DerivedData` (git-ignored).
 
 - `openapi.yaml` - copy of the contract, written by `scripts/sync-openapi.sh` from
   `../dreamerweb/openapi.yaml` (never edited by hand). The script normalizes nullable
-  `anyOf [X, null]` values to optional `X`, which swift-openapi-generator 1.x would otherwise drop.
+  `anyOf [X, null]` values to optional `X`, which swift-openapi-generator 1.x would otherwise drop,
+  and opens the enums in `OPEN_ENUMS` (`DreamStatus`): a status this build does not know maps to
+  `DreamStatus.unknown` instead of failing the dream, or the whole journal page it is on.
 - `openapi-generator-config.yaml` - swift-openapi-generator runs at build time (Xcode asks once to
   trust the plugin; command-line builds pass `-skipPackagePluginValidation`). The operation
-  allowlist leaves out the server webhooks, the website's `web*` operations and `morningInsight`
-  (replaced on Home by `homeCards` in 1.5.0; the server keeps it for older builds).
+  allowlist leaves out the server webhooks, the website's `web*` operations, `morningInsight`
+  (replaced on Home by `homeCards` in 1.5.0; the server keeps it for older builds) and
+  `answerDream`, which `APIClient+Raw` sends because Skip must be an explicit `"answer": null`.
 - `APIClient` + `APIClient+Endpoints` - every phase 1 endpoint returning models from `Models/`;
   generated types never leave `API/`. `APIClient+Raw` covers the calls outside the generator.
 - `APIError` - one error type: backend codes (`PREMIUM_REQUIRED`, `RATE_LIMITED` with
@@ -92,9 +95,21 @@ until `resetAt`), shown with `ErrorStateCard`. `NetworkMonitor` drives a glass o
 
 Live analysis: `APIClient.dreamEventStream` reads `GET /v1/dreams/{id}/events` (Server-Sent Events,
 parsed byte by byte because `AsyncBytes.lines` drops the blank lines that end an event) into
-`DreamEvent` (step, text delta with reset, ready with the whole dream, failed).
+`DreamEvent` (step, text delta with reset, questions, ready with the whole dream, failed).
 `DreamProgressTracker` falls back to polling `/status` every 2 s when the stream ends (after 120 s)
 or the connection drops, and keeps polling through network gaps, so the result is never lost.
+
+Questions before the reading (IOS-15, BE-17): every dream is created with `dialogue: true`. With
+`INTERPRET_KB=on` on the server the dream may stop at `awaiting_answers` with 1-3 questions (event
+`questions`, or `questions` in `/status` when polling), at most two rounds; the stream ends there.
+`DreamAnalysisService.answer(dreamId:round:answers:)` posts one round (`nil` = Skip, all `nil` =
+Skip all) and follows the dream again; `resume(dreamId:)` picks up a dream that waits, from the
+journal. The answers and the question texts are the user's: never logged, never in analytics (the
+server counts them itself). With the flag off nothing changes: no questions, `research` is `null`.
+The ready dream may carry `interpretation.research` (`ResearchReading`: opening, sections with
+`[n]` markers, day, question, unknown, sources); source links other than http(s) are dropped,
+because Safari View Controller crashes on them. Mock mode asks the server mock's one question and
+reads with two sources; `-noQuestions` reads at once.
 
 Sharing (IOS-05.6, `Services/ShareCard.swift`): Share (in the header and "Share my dream image")
 fetches the backend's 9:16 card with `GET /v1/dreams/{id}/share-card`. While the backend renders

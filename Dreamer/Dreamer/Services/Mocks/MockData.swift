@@ -26,9 +26,41 @@ enum MockData {
         readDurations: [.psychology: 72, .spiritual: 64, .dreamBook: 48]
     )
 
+    /// The research reading of the house dream (the contract's example): two sources, cited in
+    /// both sections, the second paper without a journal.
+    static let houseResearch = ResearchReading(
+        opening: "Returning to a family home in a dream can bring old memories and unsettled feelings together. Hearing your name called through changing hallways often mirrors the quiet weight of grief.",
+        sections: [
+            .init(heading: "Grief and connection",
+                  text: "Dreaming of loved ones who have died is common across cultures and often helps with the emotional work of mourning [1]. These dreams often center on messages or a sense of an ongoing bond [2]."),
+            .init(heading: "Your days ahead",
+                  text: "Such dreams tend to come back while a loss is still being absorbed, and they usually soften with time [1, 2].")
+        ],
+        day: "You might notice moments today when familiar places bring a memory of your grandmother back.",
+        question: "What would you want to say to the voice calling from below?",
+        unknown: "Knowing whether this dream has come before would say more about what it is working through.",
+        sources: [
+            ResearchSource(n: 1, title: "Dreams of the deceased: A scoping and mixed-methods systematic review", year: 2026,
+                           journal: "Sleep Medicine", url: URL(string: "https://doi.org/10.1016/j.sleep.2026.108787"),
+                           finding: "Dreaming of deceased loved ones was common across cultures and often served grief processing, such as comfort, guidance and a sense of continued connection."),
+            ResearchSource(n: 2, title: "Through a Glass Darkly: Images of the Dead in Dreams", year: 1992,
+                           journal: nil, url: URL(string: "https://doi.org/10.2190/h9g7-7ak5-15tf-2awa"),
+                           finding: "Dreams of the deceased often feature messages, a description of the death or a final farewell.")
+        ]
+    )
+
+    /// The one question the server's mock asks in the first round.
+    static let questions = DreamQuestions(round: 1, questions: [
+        DreamQuestion(id: "r1q1", text: "Has this dream come back before?",
+                      options: ["Yes, often", "Once or twice", "No, it is new"])
+    ])
+
     /// The dream produced by the mock analysis for any draft.
-    static func analyzedDream(from draft: DreamDraft, at date: Date) -> Dream {
-        Dream(
+    static func analyzedDream(from draft: DreamDraft, at date: Date, id: UUID = UUID(), research: Bool = false) -> Dream {
+        var interpretation = houseInterpretation
+        if research { interpretation.research = houseResearch }
+        return Dream(
+            id: id,
             createdAt: date,
             title: "The house with endless stairs",
             transcript: draft.transcript.isEmpty ? transcript : draft.transcript,
@@ -36,7 +68,7 @@ enum MockData {
             recurrence: draft.recurrence ?? .never,
             someoneSpecific: draft.someoneSpecific ?? false,
             symbols: [staircase, grandmothersHouse, callingVoice],
-            interpretation: houseInterpretation,
+            interpretation: interpretation,
             imageName: Dream.placeholderImageName
         )
     }

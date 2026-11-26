@@ -90,11 +90,15 @@ extension Glyph {
 }
 
 extension DreamStatus {
+    /// `value1` is the known case, nil when the server sent a status this build does not know
+    /// (DreamStatus is an open enum in the normalized contract).
     init(_ value: Components.Schemas.DreamStatus) {
-        switch value {
+        switch value.value1 {
         case .analyzing: self = .analyzing
+        case .awaitingAnswers: self = .awaitingAnswers
         case .ready: self = .ready
         case .failed: self = .failed
+        case nil: self = .unknown
         }
     }
 }
@@ -123,6 +127,14 @@ extension SymbolCategory {
 
 private func makeURL(_ string: String?) -> URL? {
     string.flatMap(URL.init(string:))
+}
+
+/// Only web links: Safari View Controller raises an exception (a crash) for any other scheme.
+private func webURL(_ string: String?) -> URL? {
+    guard let url = makeURL(string), let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+        return nil
+    }
+    return url
 }
 
 private func uuid(_ string: String) throws(APIError) -> UUID {
@@ -189,7 +201,8 @@ extension DreamSubmission {
                       someoneSpecific: $0.someoneSpecific)
             },
             recordedAt: recordedAt,
-            recordingId: recordingId
+            recordingId: recordingId,
+            dialogue: dialogue
         )
     }
 }
@@ -218,7 +231,7 @@ extension Dream {
                 if let seconds = audio.duration { durations[lens] = seconds }
             }
             return Interpretation(texts: texts, forYou: payload.forYou, readDurations: durations,
-                                  safetyFlag: payload.safetyFlag)
+                                  safetyFlag: payload.safetyFlag, research: payload.research.flatMap(ResearchReading.init))
         }
         let symbols = detail.interpretation?.symbols.map {
             DreamSymbol(title: $0.name, meaning: $0.meaning, keyword: $0.keyword, glyph: Glyph($0.icon))
@@ -286,7 +299,35 @@ extension DreamProgress {
                   status: DreamStatus(status.status),
                   analysisStep: status.analysisStep,
                   title: status.title,
-                  errorCode: status.errorCode.map(APIErrorCode.init))
+                  errorCode: status.errorCode.map(APIErrorCode.init),
+                  questions: status.questions.flatMap(DreamQuestions.init))
+    }
+}
+
+extension DreamQuestions {
+    /// Nil for a round without questions: there is nothing to show, and waiting on it would leave
+    /// the dream stuck on a blank screen.
+    init?(_ payload: Components.Schemas.DreamStatusResponse.QuestionsPayload) {
+        let questions = payload.questions.map { DreamQuestion(id: $0.id, text: $0.text, options: $0.options) }
+        guard !questions.isEmpty else { return nil }
+        self.init(round: payload.round, questions: questions)
+    }
+}
+
+extension ResearchReading {
+    /// Nil without a single section: an empty reading would hide the plain Psychology text.
+    init?(_ payload: Components.Schemas.DreamDetail.InterpretationPayload.ResearchPayload) {
+        guard !payload.sections.isEmpty else { return nil }
+        let unknown = payload.unknown?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.init(opening: payload.opening,
+                  sections: payload.sections.map { Section(heading: $0.heading, text: $0.text) },
+                  day: payload.day,
+                  question: payload.question,
+                  unknown: unknown?.isEmpty == false ? unknown : nil,
+                  sources: payload.sources.map {
+                      ResearchSource(n: $0.n, title: $0.title, year: $0.year, journal: $0.journal,
+                                     url: webURL($0.url), finding: $0.finding)
+                  })
     }
 }
 

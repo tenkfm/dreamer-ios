@@ -64,6 +64,13 @@ struct ProfileUpdate: Sendable, Hashable, Codable {
 
 enum DreamStatus: String, Sendable, Codable {
     case analyzing, ready, failed
+    /// Stopped before the research reading with questions for the user (IOS-15); `/status` and the
+    /// event stream carry them, `POST /answers` lets the reading go on.
+    case awaitingAnswers
+    /// A status this build does not know: a dream of the same account read by a newer app on
+    /// another device. Treated as still in progress, so the journal keeps it instead of dropping
+    /// the whole page.
+    case unknown
 }
 
 enum MediaStatus: String, Sendable, Codable {
@@ -136,6 +143,9 @@ struct DreamSubmission: Sendable, Equatable, Codable {
     var details: Details?
     var recordedAt: Date?
     var recordingId: String?
+    /// "This app can answer questions" (IOS-15): always true from this build on. Older builds
+    /// leave it out and get the reading in one go, so the server never waits on them.
+    var dialogue: Bool = true
 }
 
 /// A row of the journal (`GET /v1/dreams`).
@@ -193,6 +203,29 @@ struct DreamProgress: Sendable, Equatable {
     var analysisStep: Int
     var title: String?
     var errorCode: APIErrorCode?
+    /// Set with `awaitingAnswers`: the polling fallback when the event stream dropped.
+    var questions: DreamQuestions? = nil
+}
+
+/// A round of questions the backend asks before the research reading: 1-3 questions, at most two
+/// rounds. What the user answers is theirs, like the dream text: never logged or sent to analytics.
+struct DreamQuestions: Sendable, Equatable, Hashable {
+    var round: Int
+    var questions: [DreamQuestion]
+}
+
+struct DreamQuestion: Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var text: String
+    /// 2-4 answers to pick from; Skip is always offered on top of them.
+    var options: [String]
+}
+
+/// One entry of `POST /v1/dreams/{id}/answers`.
+struct DreamAnswer: Sendable, Equatable, Hashable {
+    var id: String
+    /// The chosen option; nil is Skip.
+    var answer: String?
 }
 
 /// `PATCH /v1/dreams/{id}`.

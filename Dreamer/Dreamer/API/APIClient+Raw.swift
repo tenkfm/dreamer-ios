@@ -12,6 +12,31 @@ extension APIClient {
         try await sendAuthorized(path: "/v1/me/export").0
     }
 
+    /// `POST /v1/dreams/{id}/answers`: one round of answers, nil for Skip. Outside the generated
+    /// client because the server needs Skip as `"answer": null` and the normalized contract turns
+    /// nullable fields into optional ones, which the generated encoder leaves out. Idempotent on
+    /// the server: a repeat, or answers to a round that is closed, return the current status.
+    func answerDream(id dreamID: UUID, round: Int, answers: [DreamAnswer]) async throws(APIError) -> DreamProgress {
+        var request = makeRequest(path: "/v1/dreams/\(dreamID.uuidString.lowercased())/answers", method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        do {
+            request.httpBody = try JSONEncoder().encode(AnswersBody(round: round, answers: answers))
+        } catch {
+            throw APIError.invalidResponse(status: nil)
+        }
+        let (data, _) = try await authorizing(request) { authorized throws(APIError) in
+            try await self.send(authorized)
+        }
+        let status: Components.Schemas.DreamStatusResponse
+        do {
+            status = try DreamEvent.contractDecoder.decode(Components.Schemas.DreamStatusResponse.self, from: data)
+        } catch {
+            reportUnreadable(operation: "answerDream")
+            throw APIError.invalidResponse(status: nil)
+        }
+        return try DreamProgress(status)
+    }
+
     /// Builds a request to `path` (with query) on the API host.
     func makeRequest(path: String, method: String = "GET", accept: String = "application/json") -> URLRequest {
         let url = URL(string: path, relativeTo: baseURL) ?? baseURL.appending(path: path)
@@ -63,5 +88,30 @@ extension APIClient {
                                         retryAfterHeader: http.value(forHTTPHeaderField: "Retry-After"))
         }
         return (data, http)
+    }
+}
+
+/// The body of `POST /answers`. `answer` is written even when nil: the server rejects an entry
+/// without it, and the synthesized encoder would skip a nil.
+struct AnswersBody: Encodable {
+    struct Entry: Encodable {
+        var id: String
+        var answer: String?
+
+        enum CodingKeys: String, CodingKey { case id, answer }
+
+        func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(id, forKey: .id)
+            try container.encode(answer, forKey: .answer)
+        }
+    }
+
+    var round: Int
+    var answers: [Entry]
+
+    init(round: Int, answers: [DreamAnswer]) {
+        self.round = round
+        self.answers = answers.map { Entry(id: $0.id, answer: $0.answer) }
     }
 }

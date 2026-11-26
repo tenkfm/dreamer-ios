@@ -89,31 +89,75 @@ struct MockDreamAnalysisService: DreamAnalysisService {
     var stepDuration: Duration = .milliseconds(1300)
     /// The backend refusing the dream (e.g. PREMIUM_REQUIRED), to see that state.
     var failure: APIError?
+    /// Asked after the first two steps, like the server's mock (one question, one round); the
+    /// answers give the reading with two sources. Nil reads at once, as with `INTERPRET_KB=off`.
+    var questions: DreamQuestions?
 
     func analyze(_ draft: DreamDraft) -> AsyncThrowingStream<AnalysisProgress, Error> {
+        stream { continuation in
+            if let failure {
+                try await Task.sleep(for: stepDuration)
+                throw failure
+            }
+            let id = UUID()
+            continuation.yield(.accepted(id))
+            guard let questions else {
+                try await read(MockData.analyzedDream(from: draft, at: .now, id: id), from: 0, into: continuation)
+                return
+            }
+            try await complete(AnalysisStep.allCases.prefix(2), into: continuation)
+            continuation.yield(.questions(questions))
+        }
+    }
+
+    func answer(dreamId: Dream.ID, round: Int, answers: [DreamAnswer]) -> AsyncThrowingStream<AnalysisProgress, Error> {
+        stream { continuation in
+            try await read(MockData.analyzedDream(from: DreamDraft(), at: .now, id: dreamId, research: true),
+                           from: 2, into: continuation)
+        }
+    }
+
+    /// A dream waiting in the journal: its questions again.
+    func resume(dreamId: Dream.ID) -> AsyncThrowingStream<AnalysisProgress, Error> {
+        stream { continuation in
+            continuation.yield(.accepted(dreamId))
+            try await complete(AnalysisStep.allCases.prefix(2), into: continuation)
+            continuation.yield(.questions(questions ?? MockData.questions))
+        }
+    }
+
+    private func read(_ dream: Dream, from first: Int,
+                      into continuation: AsyncThrowingStream<AnalysisProgress, Error>.Continuation) async throws {
+        for step in AnalysisStep.allCases.dropFirst(first) {
+            if step == .writing, stepDuration > .zero {
+                // The main lens arrives word by word, as the backend streams it.
+                let words = (dream.interpretation?.text(for: dream.mainLens ?? .psychology) ?? "").split(separator: " ")
+                for count in stride(from: 3, through: words.count, by: 3) {
+                    try await Task.sleep(for: stepDuration / 12)
+                    continuation.yield(.writing(words.prefix(count).joined(separator: " ")))
+                }
+            } else {
+                try await Task.sleep(for: stepDuration)
+            }
+            continuation.yield(.completed(step))
+        }
+        continuation.yield(.finished(dream))
+    }
+
+    private func complete(_ steps: ArraySlice<AnalysisStep>,
+                          into continuation: AsyncThrowingStream<AnalysisProgress, Error>.Continuation) async throws {
+        for step in steps {
+            try await Task.sleep(for: stepDuration)
+            continuation.yield(.completed(step))
+        }
+    }
+
+    private func stream(_ body: @escaping @Sendable (AsyncThrowingStream<AnalysisProgress, Error>.Continuation) async throws -> Void)
+    -> AsyncThrowingStream<AnalysisProgress, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    if let failure {
-                        try await Task.sleep(for: stepDuration)
-                        throw failure
-                    }
-                    continuation.yield(.accepted(UUID()))
-                    let dream = MockData.analyzedDream(from: draft, at: .now)
-                    for step in AnalysisStep.allCases {
-                        if step == .writing, stepDuration > .zero {
-                            // The main lens arrives word by word, as the backend streams it.
-                            let words = (dream.interpretation?.text(for: dream.mainLens ?? .psychology) ?? "").split(separator: " ")
-                            for count in stride(from: 3, through: words.count, by: 3) {
-                                try await Task.sleep(for: stepDuration / 12)
-                                continuation.yield(.writing(words.prefix(count).joined(separator: " ")))
-                            }
-                        } else {
-                            try await Task.sleep(for: stepDuration)
-                        }
-                        continuation.yield(.completed(step))
-                    }
-                    continuation.yield(.finished(dream))
+                    try await body(continuation)
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
