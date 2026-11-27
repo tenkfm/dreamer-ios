@@ -115,6 +115,21 @@ struct VoicePickerTests {
         #expect(viewModel.playingID == nil)
     }
 
+    @Test func aPreviewThatFailsToPlaySaysSo() async {
+        let (viewModel, player, _) = await make()
+        viewModel.togglePreview(Self.list.items[0])
+        player.onFailure?()
+        #expect(viewModel.playingID == nil && !player.isPlaying)
+        #expect(viewModel.toastMessage == "Couldn’t play this preview. Try again.")
+    }
+
+    /// The mock's voices play files in the app, so the screen can be heard without a server.
+    @Test func theMockPreviewsAreInTheBundle() {
+        let previews = MockVoiceService.list.items.compactMap(\.previewURL)
+        #expect(previews.map(\.lastPathComponent) == ["voice-preview-eve.m4a", "voice-preview-george.m4a"])
+        #expect(previews.allSatisfy { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) })
+    }
+
     @Test func aPickIsSavedAndNamedInSettings() async {
         let service = ScriptedVoices()
         let (viewModel, _, appState) = await make(service)

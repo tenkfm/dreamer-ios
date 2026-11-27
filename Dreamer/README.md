@@ -507,7 +507,8 @@ the picker. `GET /v1/voices` is asked every time it
 opens (a preview the server was still making may be ready). All / Male / Female filter on the
 device by `gender`; neutral voices show under All only. Each row has a play button for
 `previewUrl` (streamed with `AVVoicePlayback`, the Listen session), one preview at a time, stopped
-when the screen or the app goes away; a tap on play never picks. A null `previewUrl` disables play
+when the screen or the app goes away; a tap on play never picks. A preview that fails to play (an
+expired link, no connection) stops with "Couldn’t play this preview. Try again." A null `previewUrl` disables play
 and says "Preview coming soon". A tap on the row moves the checkmark at once and saves with
 `PATCH /v1/me { voice }`; a failure puts it back with "Couldn’t save your voice. Try again." and,
 on 400 (the voice left the catalog), asks for the list again. Only the newest of overlapping picks
@@ -515,7 +516,8 @@ counts. `AppState.voiceID` / `voiceName` keep the pick across launches, follow t
 from the server (a voice picked elsewhere is named by the next list; until then the id stands in)
 and are reset at sign-out. New dreams and their videos use the voice; a dream already voiced keeps
 its own, which the description under the title says. No analytics event: the tracking plan has none.
-Debug: `-debugScreen voice`.
+Debug: `-debugScreen voice`. In mock mode Eve and George play `Resources/MockVoices/*.m4a` (the
+server's `PREVIEW_TEXT` in system voices); River has no preview.
 
 ## Feature flags
 

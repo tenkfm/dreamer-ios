@@ -69,6 +69,7 @@
     "Couldn’t export your data. Check your connection and try again.": {},
     "Couldn’t make a new image. Please try again.": {},
     "Couldn’t open Instagram": {},
+    "Couldn’t play this preview. Try again.": {},
     "Couldn’t play your dream video. Please try again.": {},
     "Couldn’t prepare your dream card. Please try again.": {},
     "Couldn’t prepare your dream video. Please try again.": {},
@@ -185,12 +186,25 @@
     "Sign-in links work once and for 15 minutes. We can send you a new one.": {},
     "Signing you in…": {},
     "Signs, symbols and inner guidance": {},
+    "Skip": {},
     "Some dreams carry more than a reading can hold. You don’t have to go through this alone - talking to someone you trust, or to a professional, can help.": {},
     "Someone keeps appearing": {},
     "Someone specific was in it": {},
     "Something went wrong": {},
     "Something went wrong while interpreting it. Let’s try again.": {},
     "Sometimes": {},
+    "Source %lld": {},
+    "Source %lld: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Source %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Sources": {},
     "Spiritual": {},
     "Stairs · Roots · A voice": {},
     "Start your free trial to read what your dreams are saying.": {},
@@ -236,6 +250,7 @@
     "Understand yourself better": {},
     "Unlock your interpretations": {},
     "Voice is resting": {},
+    "Waiting for your answers": {},
     "Wake up calmer and clearer": {},
     "Wake up to meaning": {},
     "Watch your dream": {},

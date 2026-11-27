@@ -16,16 +16,22 @@ extension APIClient: VoiceService {
 }
 
 /// Mock mode and previews: the contract's two examples and the neutral voice, kept in memory.
-/// River has no preview yet, like a voice right after a deploy.
+/// River has no preview yet, like a voice right after a deploy. Eve and George play recordings in
+/// the bundle (the server's PREVIEW_TEXT read by system voices): the contract's example links lead
+/// nowhere, so play in mock mode used to fail without a sound.
 final class MockVoiceService: VoiceService, @unchecked Sendable {
     static let list = VoiceList(items: [
         Voice(id: "eve", name: "Eve", gender: .female, accent: "american", description: "Warm audiobook narrator",
-              previewURL: URL(string: "https://media.example.com/voices/previews/eve-8b1c0d2e4f6a.mp3"), isDefault: true),
+              previewURL: bundledPreview("eve"), isDefault: true),
         Voice(id: "george", name: "George", gender: .male, accent: "british", description: "Warm storyteller",
-              previewURL: URL(string: "https://media.example.com/voices/previews/george-3f2a9c1b7d4e.mp3"), isDefault: false),
+              previewURL: bundledPreview("george"), isDefault: false),
         Voice(id: "river", name: "River", gender: .neutral, accent: "american", description: "Calm, even narrator",
               previewURL: nil, isDefault: false)
     ], defaultVoiceID: "eve")
+
+    private static func bundledPreview(_ id: String) -> URL? {
+        Bundle.main.url(forResource: "voice-preview-\(id)", withExtension: "m4a")
+    }
 
     private let state: OSAllocatedUnfairLock<(list: VoiceList, voice: String, failure: APIError?)>
 

@@ -46,7 +46,7 @@ final class VoicePickerViewModel {
         selectedID = appState.voiceID
         confirmedID = appState.voiceID
         player.onEnd = { [weak self] in self?.playingID = nil }
-        player.onFailure = { [weak self] in self?.stopPreview() }
+        player.onFailure = { [weak self] in self?.previewFailed() }
     }
 
     /// Neutral voices show only under All.
@@ -89,6 +89,15 @@ final class VoicePickerViewModel {
         player.load(url)
         player.play()
         playingID = voice.id
+    }
+
+    /// An expired link or no connection: said out loud, or the play button just springs back and
+    /// the screen looks broken.
+    private func previewFailed() {
+        guard playingID != nil else { return }
+        stopPreview()
+        haptic = HapticEvent(.error)
+        toastMessage = String(localized: "Couldn’t play this preview. Try again.")
     }
 
     /// Leaving the screen or the app.
